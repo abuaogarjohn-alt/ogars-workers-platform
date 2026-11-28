@@ -71,6 +71,15 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 .trust-grid{display:grid;grid-template-columns:1fr;gap:9px}
 @media(min-width:650px){.trust-summary{grid-template-columns:repeat(4,minmax(0,1fr))}.trust-grid{grid-template-columns:1fr 1fr}}
 
+
+.moderation-card{border:1px solid var(--line);border-radius:13px;padding:14px;margin:12px 0;background:#fff}
+.moderation-card h3{font-size:15px;margin-bottom:7px;overflow-wrap:anywhere}
+.moderation-description{white-space:pre-wrap;overflow-wrap:anywhere;background:#faf9fd;border:1px solid var(--line);border-radius:9px;padding:11px;margin-top:10px;font-size:13px;line-height:1.55}
+.moderation-photos{display:flex;gap:8px;overflow-x:auto;margin-top:10px}
+.moderation-photos img{width:104px;height:104px;object-fit:cover;border-radius:9px;border:1px solid var(--line);flex:0 0 auto}
+.moderation-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.moderation-actions .btn{min-width:112px}
+
 </style>
 </head>
 <body>
@@ -101,6 +110,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 
  <div class="tabs">
   <button class="tab active" data-tab="adverts">📢 Adverts</button>
+  <button class="tab" data-tab="moderation">🛡️ Review Queue</button>
   <button class="tab" data-tab="sellers">🛡️ Verify Sellers</button>
   <button class="tab" data-tab="trending">🔥 Trending</button>
   <button class="tab" data-tab="vip">🎬 VIP Videos</button>
@@ -146,6 +156,29 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
    <span class="page-info" id="advert-page-info">Page 1</span>
    <button class="btn secondary" id="advert-next">Next →</button>
   </div>
+ </section>
+
+
+ <!-- ADVERT MODERATION -->
+ <section class="panel section" id="panel-moderation">
+  <div class="section-head">
+   <div>
+    <h2>Advert Review Queue</h2>
+    <p class="small">Inspect submitted adverts before they become public.</p>
+   </div>
+   <button class="btn secondary" id="refresh-moderation">Refresh</button>
+  </div>
+  <div class="filter-grid">
+   <select class="filter" id="moderation-filter">
+    <option value="pending_review">Pending Review</option>
+    <option value="changes_requested">Changes Requested</option>
+    <option value="rejected">Rejected</option>
+    <option value="approved">Approved</option>
+    <option value="">All moderation statuses</option>
+   </select>
+   <input class="filter" id="moderation-search" placeholder="Search title, location or seller ID">
+  </div>
+  <div id="moderation-list" class="loading">Open this tab to load adverts awaiting review.</div>
  </section>
 
  <section class="panel section" id="panel-sellers">
@@ -385,6 +418,7 @@ function uuidValid(v){return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[
 function tab(name){
  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="panel-"+name));
+ if(name==="moderation")loadModerationQueue();
  if(name==="sellers")loadSellers();
  if(name==="trending")loadTrending();
  if(name==="staff"){loadStaff();loadStaffActivity();}
@@ -440,7 +474,7 @@ async function loadStats(){
 
 function advertQuery({trending=false}={}){
  const q=(trending?$("trending-search").value:$("advert-search").value).trim().replace(/[,%()]/g," ");
- let query=db.from("discover_listings").select("id,user_id,title,listing_type,location,created_at,featured,available,expires_at",{count:"exact"});
+ let query=db.from("discover_listings").select("id,user_id,title,listing_type,location,created_at,featured,available,expires_at,moderation_status",{count:"exact"});
  if(q){const pattern="%"+q+"%";query=query.or("title.ilike."+pattern+",location.ilike."+pattern+",listing_type.ilike."+pattern)}
  if(!trending){
   const category=$("category-filter").value,region=$("region-filter").value.trim(),status=$("status-filter").value,sellerId=$("seller-id-filter").value.trim();
@@ -463,7 +497,8 @@ function advertCard(a){
   <div class="meta">Seller ID: ${safe(a.user_id||"Unavailable")}</div>
   <div class="meta">Advert ID: ${safe(a.id)}</div>
   <div class="meta">Posted: ${safe(formatDate(a.created_at))}</div>
-  <span class="status ${active(a)?"good":"off"}">${active(a)?"Active":"Inactive / Expired"}</span>
+  <span class="status ${a.moderation_status==="approved"?"good":a.moderation_status==="rejected"?"off":""}">${safe(moderationStatusLabel(a.moderation_status||"approved"))}</span>
+  <span class="status ${active(a)?"good":"off"}">${active(a)?"Available":"Inactive / Expired"}</span>
   <span class="status">${a.featured?"Featured":"Not featured"}</span>
   <div class="actions">
    <button class="btn secondary" onclick="toggleFeatured('${safe(a.id)}')">${a.featured?"Remove Featured":"Feature Advert"}</button>
@@ -576,6 +611,10 @@ const ROLE_NAMES={
 
 const PERMISSIONS=[
  ["adverts.view","View adverts"],
+ ["discover_listings.review","Access advert review queue"],
+ ["discover_listings.approve","Approve submitted adverts"],
+ ["discover_listings.reject","Reject submitted adverts"],
+ ["discover_listings.request_changes","Request changes to submitted adverts"],
  ["adverts.review","Review adverts"],
  ["adverts.feature","Feature / unfeature adverts"],
  ["adverts.deactivate","Deactivate adverts"],
@@ -726,6 +765,123 @@ async function loadStaffActivity(){
  }
 }
 
+
+
+/* ADVERT MODERATION */
+let moderationRows = [];
+function moderationPhotoList(value){
+ if(!value)return [];
+ let values=[];
+ try{
+  const parsed=JSON.parse(value);
+  if(Array.isArray(parsed)) values=parsed;
+  else if(typeof parsed==="string") values=[parsed];
+  else values=String(value).split(",");
+ }catch(_){values=String(value).split(",");}
+ return values.map(v=>String(v||"").trim()).filter(v=>/^https?:\/\//i.test(v)).slice(0,8);
+}
+function moderationStatusLabel(status){
+ const labels={
+  pending_review:"Pending Review",
+  approved:"Approved",
+  rejected:"Rejected",
+  changes_requested:"Changes Requested"
+ };
+ return labels[status]||status||"Unknown";
+}
+function renderModerationAdvert(a){
+ const photos=moderationPhotoList(a.photo_urls);
+ const canDecide=a.moderation_status==="pending_review"||a.moderation_status==="changes_requested";
+ return `<article class="moderation-card">
+  <h3>${safe(a.title||"Untitled advert")}</h3>
+  <div class="meta">${safe(a.listing_type||"Advert")} · ${safe(a.location||"Location not provided")}</div>
+  <div class="meta">Advert ID: ${safe(a.id)}</div>
+  <div class="meta">Seller ID: ${safe(a.user_id)}</div>
+  <div class="meta">Submitted: ${safe(formatDate(a.created_at))}</div>
+  <div class="meta">Phone: ${safe(a.phone||"Not supplied")} · WhatsApp: ${safe(a.whatsapp||"Not supplied")}</div>
+  ${a.website?`<div class="meta">Website: ${safe(a.website)}</div>`:""}
+  ${a.event_date?`<div class="meta">Event: ${safe(a.event_date)} ${safe(a.event_time||"")}</div>`:""}
+  <span class="status ${a.moderation_status==="approved"?"good":a.moderation_status==="rejected"?"off":""}">${safe(moderationStatusLabel(a.moderation_status))}</span>
+  ${a.moderation_note?`<div class="meta">Previous review note: ${safe(a.moderation_note)}</div>`:""}
+  <div class="moderation-description">${safe(a.description||"No description supplied.")}</div>
+  ${photos.length?`<div class="moderation-photos">${photos.map(url=>`<a href="${safe(url)}" target="_blank" rel="noopener"><img src="${safe(url)}" alt="Advert photo" loading="lazy"></a>`).join("")}</div>`:""}
+  ${a.video_url?`<div class="meta" style="margin-top:9px">Video: <a href="${safe(a.video_url)}" target="_blank" rel="noopener">Open submitted video</a> · Video status: ${safe(a.video_status||"Not specified")}</div>`:""}
+  ${canDecide?`<div class="moderation-actions">
+   <button class="btn" onclick="decideAdvert('${safe(a.id)}','approved')">Approve & Publish</button>
+   <button class="btn danger" onclick="decideAdvert('${safe(a.id)}','rejected')">Reject</button>
+   <button class="btn secondary" onclick="decideAdvert('${safe(a.id)}','changes_requested')">Request Changes</button>
+  </div>`:""}
+ </article>`;
+}
+async function loadModerationQueue(){
+ const list=$("moderation-list");
+ if(!list)return;
+ list.innerHTML='<div class="loading">Loading advert review queue...</div>';
+ try{
+  const status=$("moderation-filter").value;
+  const term=$("moderation-search").value.trim().replace(/[,%()]/g," ");
+  let query=db.from("discover_listings")
+   .select("id,user_id,title,listing_type,location,description,phone,whatsapp,website,event_date,event_time,photo_urls,video_url,video_status,created_at,moderation_status,moderation_note,reviewed_by,reviewed_at")
+   .order("created_at",{ascending:true})
+   .limit(100);
+  if(status)query=query.eq("moderation_status",status);
+  if(term){
+   const p="%"+term+"%";
+   if(uuidValid(term))query=query.or("title.ilike."+p+",location.ilike."+p+",user_id.eq."+term);
+   else query=query.or("title.ilike."+p+",location.ilike."+p);
+  }
+  const {data,error}=await query;
+  if(error)throw error;
+  moderationRows=data||[];
+  list.innerHTML=moderationRows.length
+   ?moderationRows.map(renderModerationAdvert).join("")
+   :'<div class="empty">No adverts found for this moderation status.</div>';
+ }catch(e){
+  list.innerHTML='<div class="empty">Could not load the review queue: '+safe(e.message)+'</div>';
+  showError("Advert moderation error: "+e.message);
+ }
+}
+async function decideAdvert(id,decision){
+ const labels={
+  approved:"approve and publish",
+  rejected:"reject",
+  changes_requested:"request changes for"
+ };
+ const note=prompt(
+  decision==="approved"
+   ?"Optional approval note:"
+   :decision==="rejected"
+    ?"Enter the reason for rejecting this advert:"
+    :"Explain what the seller needs to change:"
+ );
+ if(note===null)return;
+ if(decision!=="approved"&&!note.trim()){
+  alert("Please provide a reason so the seller knows what to correct.");
+  return;
+ }
+ if(!confirm("Confirm you want to "+labels[decision]+" this advert?"))return;
+ try{
+  const {error}=await db.from("discover_listings")
+   .update({
+    moderation_status:decision,
+    moderation_note:note.trim()||null
+   })
+   .eq("id",id);
+  if(error)throw error;
+  alert(decision==="approved"?"Advert approved. It is now eligible for public display.":decision==="rejected"?"Advert rejected.":"Changes requested. The seller can review the note.");
+  await loadModerationQueue();
+  await loadStats();
+  if($("panel-adverts").classList.contains("active"))await loadAdverts();
+ }catch(e){
+  showError("Could not update advert moderation decision: "+e.message);
+ }
+}
+$("moderation-filter").addEventListener("change",loadModerationQueue);
+$("moderation-search").addEventListener("input",()=>{
+ clearTimeout(searchTimer);
+ searchTimer=setTimeout(loadModerationQueue,400);
+});
+$("refresh-moderation").addEventListener("click",loadModerationQueue);
 
 /* SELLER TRUST & PERFORMANCE — requires the SQL setup supplied with this dashboard */
 const TRUST_WINDOW_DAYS=60;
