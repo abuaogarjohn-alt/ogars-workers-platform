@@ -299,20 +299,14 @@ footer{background:#211b36;color:#e1dced;text-align:center;padding:17px 10px;font
 </div>
 </main>
 
-<nav class="bottom-nav" aria-label="Main navigation">
-  <a href="index.html"><span class="nav-icon">⌂</span><span>Home</span></a>
-  <a href="discover.html" class="active"><span class="nav-icon">▦</span><span>Explore</span></a>
-  <a href="advertise.html"><span class="sell-icon">＋</span><span>Sell</span></a>
-  <button type="button" id="ai-search-nav"><span class="nav-icon">✦</span><span>AI Search</span></button>
-  <a href="account.html"><span class="nav-icon">♙</span><span>Account</span></a>
-</nav>
+<nav class="bottom-nav" aria-label="Main navigation"><a href="index.html"><span class="nav-icon">⌂</span><span>Home</span></a><a href="explore.html" class="active"><span class="nav-icon">▦</span><span>Explore</span></a><a href="advertise.html"><span class="sell-icon">＋</span><span>Sell</span></a><a href="search.html"><span class="nav-icon">⌕</span><span>Search</span></a><a href="account.html"><span class="nav-icon">♙</span><span>Account</span></a></nav>
 
 <footer>
   <nav class="footer-links">
     <a href="index.html">Home</a><a href="workers.html">Workers</a>
     <a href="jobs.html">Jobs</a><a href="find-property.html">Properties</a>
     <a href="vehicles.html">Vehicles</a><a href="business.html">Businesses</a>
-    <a href="discover.html">Discover</a>
+    <a href="explore.html">Discover</a>
   </nav>
   <div>© 2026 OGARS MARKET</div>
   <div style="margin-top:5px;color:#c5bddb">Trusted people. Real opportunities.</div>
@@ -836,10 +830,6 @@ $("location-filter").addEventListener("change",filterProducts);
 $("sort-filter").addEventListener("change",filterProducts);
 $("search-button").addEventListener("click",filterProducts);
 $("clear-filters").addEventListener("click",clearFilters);
-
-$("ai-search-nav").addEventListener("click",()=>{
-  alert("OGARS MARKET AI Search is coming soon.");
-});
 
 /* CATEGORY FROM URL */
 if(selectedSubcategory){
