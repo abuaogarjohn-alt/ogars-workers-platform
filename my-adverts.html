@@ -253,6 +253,30 @@
       background: #006b00;
     }
 
+    .renew-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 9px;
+    }
+
+    .renew-edit-button {
+      background: #fff;
+      color: #087408;
+      border: 1px solid #b9dfb9;
+    }
+
+    .renew-help {
+      margin-top: 8px;
+      color: #687568;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    @media (max-width: 380px) {
+      .renew-options { grid-template-columns: 1fr; }
+    }
+
     .renew-button:disabled {
       background: #e9f7e9;
       color: #087408;
@@ -811,24 +835,25 @@ async function loadMyAdverts() {
 
           </div>
 
-          <div
-            style="
-              margin-top:9px;
-            "
-          >
-
+          <div style="margin-top:9px;">
             ${
               isExpired
                 ? `
-                  <button
-                    class="card-button renew-button"
-                    style="width:100%;"
-                    onclick="renewAdvert('${escapeAttribute(
-                      listing.id
-                    )}', this)"
-                  >
-                    🔄 Renew 30 Days
-                  </button>
+                  <div class="renew-options">
+                    <button
+                      class="card-button renew-button"
+                      onclick="renewAdvert('${escapeAttribute(listing.id)}', this)"
+                    >
+                      🔄 Renew free
+                    </button>
+                    <a
+                      class="card-button renew-edit-button"
+                      href="edit-discover.html?id=${encodeURIComponent(listing.id)}&renew=1"
+                    >
+                      ✏️ Edit & renew
+                    </a>
+                  </div>
+                  <div class="renew-help">Both options renew this same advert for 30 days. Editing does not change its category.</div>
                 `
                 : `
                   <button
@@ -840,7 +865,6 @@ async function loadMyAdverts() {
                   </button>
                 `
             }
-
           </div>
 
         </div>
