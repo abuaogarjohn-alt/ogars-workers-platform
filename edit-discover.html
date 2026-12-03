@@ -68,18 +68,6 @@
       box-shadow: 0 4px 18px rgba(0,0,0,0.07);
     }
 
-    .readonly-category {
-      width: 100%;
-      padding: 12px 13px;
-      border: 1px solid #d7e2d7;
-      border-radius: 9px;
-      background: #f2f7f2;
-      color: #176b25;
-      font-weight: 700;
-    }
-
-    .field small { display:block; margin-top:6px; color:#687568; font-size:12px; }
-
     .notice {
       background: #eef8ee;
       border: 1px solid #cde7cd;
@@ -401,8 +389,7 @@ const params =
 const listingId =
   params.get("id");
 
-const renewMode =
-  params.get("renew") === "1";
+const isRenewal = params.get("renew") === "1";
 
 
 let currentListing = null;
@@ -515,10 +502,9 @@ function showEditForm(
     <div class="form-card">
 
       <div class="notice">
-        ${renewMode
-          ? "🔄 You are editing this expired advert before renewing it. Saving will renew the same advert for 30 days."
+        ${isRenewal
+          ? "🔄 You are preparing to renew this advert. Your existing details and photos are pre-filled. Save your changes to renew this same advert for another 30 days."
           : "✏️ You are editing your own advert. Your current expiry date will not be changed."}
-        Your category and account ownership are locked and will remain unchanged.
       </div>
 
 
@@ -526,8 +512,8 @@ function showEditForm(
 
         <div class="field">
           <label>Advert Category</label>
-          <div class="readonly-category" aria-readonly="true">${escapeHtml(listing.listing_type || "Advertisement")}</div>
-          <small>This category cannot be changed. To advertise in another category, create a new advert.</small>
+          <input type="text" value="${escapeAttribute(listing.listing_type || "Advert")}" readonly aria-readonly="true" style="background:#f3f0f8;color:#51456d;font-weight:bold">
+          <div class="photo-help">The original category cannot be changed. To advertise under another category, create a new advert.</div>
         </div>
 
 
@@ -755,7 +741,7 @@ function showEditForm(
 
 
         <a
-          href="my-adverts.html"
+          href="account-my-adverts.html"
           class="cancel-button"
         >
           Cancel
@@ -1440,37 +1426,28 @@ async function saveChanges(
   }
 
 
-  if (renewMode) {
-    saveButton.textContent = "🔄 Renewing for 30 days...";
-
-    const renewalResult = await supabaseClient.rpc(
-      "renew_discover_listing",
-      { p_listing_id: listingId }
-    );
-
-    if (renewalResult.error || !renewalResult.data) {
-      console.error("Renewal after edit failed:", renewalResult.error);
-      saveButton.disabled = false;
-      saveButton.textContent = "💾 Save Changes";
-      alert(
-        "Your advert changes were saved, but the 30-day renewal did not complete. Please return to My Adverts and use Renew free.\n\n" +
-        (renewalResult.error?.message || "Renewal was not confirmed.")
-      );
-      return;
-    }
-  }
-
   newPhotoFiles = [];
 
-  alert(
-    renewMode
-      ? "✅ Your advert has been updated and renewed for another 30 days!"
-      : "✅ Your advert has been updated successfully!"
-  );
+  if (isRenewal) {
+    saveButton.textContent = "🔄 Renewing for 30 days...";
+    const renewalResult = await supabaseClient.rpc("renew_discover_listing", {
+      p_listing_id: Number(listingId)
+    });
 
+    if (renewalResult.error) {
+      console.error("Renewal error:", renewalResult.error);
+      saveButton.disabled = false;
+      saveButton.textContent = "💾 Save Changes";
+      alert("Your advert changes were saved, but the 30-day renewal could not be completed. Please return to My Adverts and try Renew again.\n\n" + renewalResult.error.message);
+      return;
+    }
 
-  window.location.href =
-    "my-adverts.html";
+    alert("✅ Your advert has been updated and renewed for another 30 days!");
+  } else {
+    alert("✅ Your advert has been updated successfully!");
+  }
+
+  window.location.href = "account-my-adverts.html";
 }
 
 
