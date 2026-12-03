@@ -16,8 +16,8 @@
  <section class="card"><h1>Pay for an OGARS service</h1><p class="muted">Choose a service, make payment with MTN MoMo, then submit your transaction reference. Your service will only be activated after OGARS verifies the payment.</p><div id="auth-message" class="notice">Checking your OGARS account...</div></section>
  <form id="payment-form" class="card hidden">
   <h2>1. Select what you want to pay for</h2>
-  <div class="field"><label for="purpose">Service type</label><select id="purpose" required><option value="seller_subscription">Seller subscription</option><option value="advert_promotion">Ordinary advert promotion</option><option value="top_recommended">Top Recommended placement</option><option value="billboard">Electronic billboard campaign</option></select></div>
-  <div class="field" id="plan-wrap"><label for="plan">Seller plan</label><select id="plan" required></select></div>
+  <div class="field"><label for="purpose">Service type</label><select id="purpose" required><option value="seller_subscription">Seller subscription</option><option value="seeker_subscription">Property seeker subscription</option><option value="advert_promotion">Ordinary advert promotion</option><option value="top_recommended">Top Recommended placement</option><option value="billboard">Electronic billboard campaign</option></select></div>
+  <div class="field" id="plan-wrap"><label for="plan" id="plan-label">Seller plan</label><select id="plan" required></select></div>
   <div class="grid hidden" id="duration-wrap"><div class="field"><label for="duration">Duration</label><select id="duration"><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></div><div class="field" id="listing-wrap"><label for="listing-id">Advert / listing ID</label><input id="listing-id" placeholder="Paste the advert ID"></div></div>
   <div class="field hidden" id="category-wrap"><label for="listing-category">Advert category</label><input id="listing-category" placeholder="e.g. Phones & Tablets"></div>
   <div class="field hidden" id="campaign-wrap"><label for="campaign-title">Billboard campaign title</label><input id="campaign-title" placeholder="Campaign or business name"></div>
@@ -42,10 +42,11 @@ const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
 });
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(window.location.search);
-let user=null,plans=[],prices=[],initializing=true;
+let user=null,plans=[],seekerPlans=[],prices=[],initializing=true;
 const money=n=>"GH₵"+Number(n).toFixed(2);
 const purposeLabels={
   seller_subscription:"Seller subscription",
+  seeker_subscription:"Property seeker subscription",
   advert_promotion:"Ordinary advert promotion",
   top_recommended:"Top Recommended placement",
   billboard:"Electronic billboard campaign"
@@ -60,8 +61,9 @@ function hideMessages(){
 }
 function chosen(){
   const purpose=$("purpose").value;
-  if(purpose==="seller_subscription"){
-    const plan=plans.find(x=>x.plan_code===$("plan").value);
+  if(purpose==="seller_subscription"||purpose==="seeker_subscription"){
+    const source=purpose==="seeker_subscription"?seekerPlans:plans;
+    const plan=source.find(x=>x.plan_code===$("plan").value);
     return plan?{amount:plan.price,note:plan.plan_name+" monthly subscription"}:null;
   }
   const code=purpose==="advert_promotion"?"ordinary_advert_promotion":
@@ -77,16 +79,25 @@ function renderPrice(){
 }
 function switchFields(){
   const purpose=$("purpose").value;
-  const seller=purpose==="seller_subscription";
+  const subscription=purpose==="seller_subscription"||purpose==="seeker_subscription";
   const billboard=purpose==="billboard";
-  $("plan-wrap").classList.toggle("hidden",!seller);
-  $("duration-wrap").classList.toggle("hidden",seller);
-  $("listing-wrap").classList.toggle("hidden",seller||billboard);
-  $("category-wrap").classList.toggle("hidden",seller||billboard);
+  if(subscription){
+    const source=purpose==="seeker_subscription"?seekerPlans:plans;
+    const current=$("plan").value;
+    $("plan").innerHTML=source.map(x=>
+      `<option value="${x.plan_code}">${x.plan_name} — ${money(x.price)}/month</option>`
+    ).join("");
+    if(source.some(x=>x.plan_code===current))$("plan").value=current;
+  }
+  $("plan-wrap").classList.toggle("hidden",!subscription);
+  $("plan-label").textContent=purpose==="seeker_subscription"?"Property seeker plan":"Seller plan";
+  $("duration-wrap").classList.toggle("hidden",subscription);
+  $("listing-wrap").classList.toggle("hidden",subscription||billboard);
+  $("category-wrap").classList.toggle("hidden",subscription||billboard);
   $("campaign-wrap").classList.toggle("hidden",!billboard);
   $("media-wrap").classList.toggle("hidden",!billboard);
-  $("listing-id").required=!seller&&!billboard;
-  $("listing-category").required=!seller&&!billboard;
+  $("listing-id").required=!subscription&&!billboard;
+  $("listing-category").required=!subscription&&!billboard;
   $("campaign-title").required=billboard;
   renderPrice();
 }
@@ -134,17 +145,13 @@ async function loadHistory(){
 }
 function applyIncomingSelection(){
   const requestedPurpose=params.get("purpose");
-  if(requestedPurpose==="property_seeker"||requestedPurpose==="seeker_subscription"){
-    $("auth-message").className="notice";
-    $("auth-message").textContent="Property seeker payments are not available through this checkout yet. The current approval workflow does not activate seeker entitlements. Please do not send payment for a seeker plan.";
-    $("payment-form").classList.add("hidden");
-    return false;
-  }
   if(requestedPurpose&&Object.hasOwn(purposeLabels,requestedPurpose)){
     $("purpose").value=requestedPurpose;
   }
+  switchFields();
   const planCode=params.get("plan_code");
-  if(planCode&&plans.some(x=>x.plan_code===planCode)){
+  const selectedPlans=requestedPurpose==="seeker_subscription"?seekerPlans:plans;
+  if(planCode&&selectedPlans.some(x=>x.plan_code===planCode)){
     $("plan").value=planCode;
   }
   const duration=params.get("duration_type");
@@ -174,19 +181,24 @@ async function init(){
     return;
   }
   user=data.user;
-  const [planResult,priceResult]=await Promise.all([
+  const [planResult,seekerPlanResult,priceResult]=await Promise.all([
     db.from("ogars_subscription_plans")
       .select("plan_code,plan_name,price,currency")
+      .eq("is_active",true).order("display_order"),
+    db.from("ogars_seeker_plans")
+      .select("plan_code,plan_name,price,currency,billing_interval")
       .eq("is_active",true).order("display_order"),
     db.from("ogars_service_prices")
       .select("service_code,duration_type,amount,currency,description")
       .eq("is_active",true)
   ]);
-  if(planResult.error||priceResult.error){
+  if(planResult.error||seekerPlanResult.error||priceResult.error){
+    console.error("Price loading error:",planResult.error,seekerPlanResult.error,priceResult.error);
     $("auth-message").textContent="Could not load current OGARS prices. Please try again later.";
     return;
   }
   plans=(planResult.data||[]).filter(x=>Number(x.price)>0);
+  seekerPlans=(seekerPlanResult.data||[]).filter(x=>Number(x.price)>0&&x.billing_interval==="monthly");
   prices=priceResult.data||[];
   $("plan").innerHTML=plans.map(x=>
     `<option value="${x.plan_code}">${x.plan_name} — ${money(x.price)}/month</option>`
@@ -214,11 +226,11 @@ $("payment-form").addEventListener("submit",async event=>{
   const args={
     p_payment_purpose:purpose,
     p_transaction_reference:$("transaction-reference").value.trim(),
-    p_plan_code:purpose==="seller_subscription"?$("plan").value:null,
+    p_plan_code:purpose==="seller_subscription"||purpose==="seeker_subscription"?$("plan").value:null,
     p_service_code:purpose==="billboard"?"billboard":
       purpose==="top_recommended"?"top_recommended":
       purpose==="advert_promotion"?"ordinary_advert_promotion":null,
-    p_duration_type:purpose==="seller_subscription"?null:$("duration").value,
+    p_duration_type:purpose==="seller_subscription"||purpose==="seeker_subscription"?null:$("duration").value,
     p_listing_id:purpose==="advert_promotion"||purpose==="top_recommended"?$("listing-id").value.trim():null,
     p_listing_category:purpose==="advert_promotion"||purpose==="top_recommended"?$("listing-category").value.trim():null,
     p_campaign_title:purpose==="billboard"?$("campaign-title").value.trim():null,
