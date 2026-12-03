@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,1032 +5,121 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#7655d9">
 <title>OGARS Market | My Account</title>
-
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--purple:#7655d9;--purple-dark:#5634b0;--lavender:#f0eaff;--navy:#252342;--muted:#77748b;--line:#ece7f7}
-body{font-family:Arial,Helvetica,sans-serif;background:#f8f6ff;color:var(--navy);min-height:100vh;padding-bottom:90px}
-button,input{font:inherit}
-button{cursor:pointer}
-.hidden{display:none!important}
-
-.topbar{height:68px;background:linear-gradient(110deg,#7655d9,#5634b0);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 17px}
-.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none}
-.brand-mark{width:40px;height:40px;border-radius:13px;background:white;color:var(--purple-dark);display:grid;place-items:center;font-size:23px;font-weight:900}
-.brand-title{font-size:20px;font-weight:900;letter-spacing:.5px;color:#fff;text-decoration:none}
-.brand-sub{font-size:10px;letter-spacing:2px;color:#fff;text-decoration:none}
+:root{--purple:#7655d9;--dark:#5634b0;--lav:#f0eaff;--navy:#252342;--muted:#77748b;--line:#ece7f7;--bg:#f8f6ff}
+body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--navy);min-height:100vh;padding-bottom:92px}
+button,input{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+.topbar{height:68px;background:linear-gradient(110deg,var(--purple),var(--dark));color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 17px}
+.brand{display:flex;align-items:center;gap:11px;color:#fff;text-decoration:none}.brand-mark{width:40px;height:40px;border-radius:13px;background:#fff;color:var(--dark);display:grid;place-items:center;font-size:23px;font-weight:900}.brand-title{font-size:20px;font-weight:900;letter-spacing:.5px}.brand-sub{font-size:10px;letter-spacing:2px}
 .icon-button{border:0;background:transparent;color:white;font-size:25px;padding:8px}
-
-.page{max-width:720px;margin:auto;padding:17px 14px 30px}
-.profile-banner{background:linear-gradient(120deg,#eee5ff,#d9c8ff);border:1px solid #dfd2ff;border-radius:22px;padding:19px 16px;display:flex;align-items:center;gap:15px;box-shadow:0 7px 22px rgba(64,42,125,.09);margin-bottom:22px}
-.avatar{width:80px;height:80px;border-radius:50%;border:4px solid white;background:linear-gradient(135deg,#7655d9,#b9a3f5);display:grid;place-items:center;color:white;font-size:28px;font-weight:800;overflow:hidden;flex-shrink:0}
-.avatar img{width:100%;height:100%;object-fit:cover}
-.profile-info{min-width:0}
-.profile-info h1{font-size:22px;overflow-wrap:anywhere}
-.profile-info p{font-size:13px;color:#514575;margin-top:5px}
-.account-pill{display:inline-block;margin-top:9px;background:white;color:var(--purple-dark);padding:6px 12px;border-radius:30px;font-size:12px;font-weight:800}
-
-.section-title{font-size:18px;font-weight:800;margin:0 2px 13px}
-.tile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
-.tile{min-height:94px;border:1px solid var(--line);border-radius:16px;background:white;box-shadow:0 4px 13px rgba(44,31,89,.055);display:flex;align-items:center;gap:10px;padding:12px 10px;text-align:left;color:var(--navy);transition:.15s}
-.tile:active{transform:scale(.98)}
-.tile:hover{border-color:#cbb9f6}
-.tile-icon{width:42px;height:42px;border-radius:13px;background:var(--lavender);color:var(--purple-dark);display:grid;place-items:center;flex-shrink:0;font-size:21px}
-.tile-label{font-size:13px;font-weight:800;line-height:1.3}
-.tile-arrow{margin-left:auto;color:#8c7bb8;font-size:22px}
-.tile.promotions{background:linear-gradient(120deg,#eee5ff,#fff);border-color:#dfd2ff}
-.tile.settings{grid-column:1/-1;min-height:76px}
-
-.notice{margin-top:16px;padding:13px;border-radius:13px;background:var(--lavender);color:#55418c;font-size:12px;line-height:1.6}
-.account-details{display:none;margin-top:16px;padding:18px;background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 5px 18px rgba(64,42,125,.07)}
-.account-details h2{font-size:18px;margin-bottom:10px}
-.detail-line{padding:10px 0;border-bottom:1px solid #f0edf7;font-size:13px;overflow-wrap:anywhere}
-.action-button{width:100%;border:0;border-radius:11px;padding:13px;font-weight:800;margin-top:12px}
-.secondary-button{background:var(--lavender);color:var(--purple-dark)}
-.logout-button{background:#fff0f1;color:#a92338;border:1px solid #f4d6dc}
-
-.bottom-nav{position:fixed;z-index:20;bottom:0;left:0;right:0;background:white;border-top:1px solid #e8e2f4;display:grid;grid-template-columns:repeat(5,1fr);padding:9px 5px max(9px,env(safe-area-inset-bottom));box-shadow:0 -5px 18px rgba(44,31,89,.06)}
-.nav-item{border:0;background:transparent;color:#77748b;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:3px 1px;text-decoration:none}
-.nav-icon{font-size:23px;line-height:1.2}
-.nav-item.active{color:var(--purple-dark)}
-.nav-item.sell .nav-icon{width:39px;height:39px;border-radius:14px;background:linear-gradient(135deg,#8c6bea,#5d3eb8);color:white;display:grid;place-items:center;margin-top:-13px;font-size:25px;box-shadow:0 4px 10px #7655d944}
-
-#auth-area{max-width:460px;margin:25px auto;padding:22px;background:white;border:1px solid var(--line);border-radius:19px;box-shadow:0 7px 22px rgba(64,42,125,.08)}
-#auth-area h1{font-size:24px;margin-bottom:5px;color:var(--purple-dark)}
-.intro{font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.5}
-.field-label{display:block;font-size:13px;font-weight:700;margin:13px 0 6px}
-.field{width:100%;padding:13px;border:1px solid #ded9ea;border-radius:10px;font-size:15px;outline:none;background:white;color:var(--navy)}
-.field:focus{border-color:var(--purple);box-shadow:0 0 0 3px #7655d91c}
-.password-wrap{position:relative;width:100%}
-.password-wrap .field{padding-right:54px}
-.password-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--purple-dark);font-size:20px;line-height:1;padding:7px;border-radius:7px;cursor:pointer}
-
-.remember-row{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:14px;font-size:12px;color:#514575}
-.auth-link{color:var(--purple-dark);font-weight:700;text-decoration:none}
-.auth-button{width:100%;border:0;background:var(--purple);color:white;border-radius:10px;padding:13px;margin-top:12px;font-weight:800}
-.auth-button.secondary{background:white;color:var(--purple-dark);border:1px solid #d9cff8}
-.auth-button:disabled{opacity:.6;cursor:not-allowed}
-.auth-prompt{text-align:center;font-size:13px;color:var(--muted);margin-top:15px}
-
-.legal-consent{display:flex;align-items:flex-start;gap:9px;margin-top:15px;padding:12px;background:#f8f6ff;border:1px solid #e5def8;border-radius:11px;font-size:12px;line-height:1.55;color:#514575}
-.legal-consent input{width:17px;height:17px;flex:none;margin-top:1px;accent-color:var(--purple)}
-.legal-consent a,.legal-footer a{color:var(--purple-dark);font-weight:800;text-decoration:underline}
-.legal-footer{display:flex;justify-content:center;flex-wrap:wrap;gap:15px;margin-top:7px;font-size:11px}
-
-.message{display:none;margin-top:13px;padding:12px;border-radius:10px;font-size:13px;overflow-wrap:anywhere;line-height:1.5}
-.success{background:#eaf8ef;color:#176b38}
-.error{background:#fff0f0;color:#a51d2d}
-.toast{position:fixed;left:50%;bottom:95px;transform:translateX(-50%);background:#252044;color:white;padding:12px 17px;border-radius:12px;font-size:13px;display:none;z-index:40;max-width:90%;text-align:center;box-shadow:0 5px 18px #0002}
-
+.page{max-width:760px;margin:auto;padding:18px 14px 30px}
+.hero{background:linear-gradient(120deg,#eee5ff,#d9c8ff);border:1px solid #dfd2ff;border-radius:22px;padding:19px 16px;display:flex;align-items:center;gap:15px;box-shadow:0 7px 22px #402a7d17;margin-bottom:18px}
+.avatar{width:76px;height:76px;border-radius:50%;border:4px solid white;background:linear-gradient(135deg,var(--purple),#b9a3f5);display:grid;place-items:center;color:#fff;font-size:27px;font-weight:800;overflow:hidden;flex-shrink:0}.avatar img{width:100%;height:100%;object-fit:cover}
+.hero-info{min-width:0;flex:1}.hero-info h1{font-size:22px;overflow-wrap:anywhere}.hero-info p{font-size:13px;color:#514575;margin-top:5px;overflow-wrap:anywhere}.pill{display:inline-block;margin-top:9px;background:#fff;color:var(--dark);padding:6px 11px;border-radius:30px;font-size:11px;font-weight:800}
+.hero-edit{border:0;border-radius:10px;background:var(--dark);color:#fff;padding:10px 12px;font-weight:800;white-space:nowrap}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:21px 2px 11px}.section-head h2{font-size:17px}.text-link{border:0;background:none;color:var(--dark);font-weight:800;font-size:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 4px 14px #2c1f590d}
+.profile-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f0edf7}.profile-row:last-child{border-bottom:0}.row-icon{width:39px;height:39px;border-radius:12px;background:var(--lav);display:grid;place-items:center;font-size:19px;flex-shrink:0}.row-copy{min-width:0;flex:1}.row-copy small{display:block;color:var(--muted);font-size:11px;margin-bottom:4px}.row-copy strong{font-size:13px;overflow-wrap:anywhere;display:block}.missing{color:var(--dark);font-weight:800}.add-link{border:1px solid #d9cff8;background:#f7f3ff;color:var(--dark);border-radius:9px;padding:8px 10px;font-size:11px;font-weight:800;white-space:nowrap}
+.quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{min-height:88px;border:1px solid var(--line);border-radius:15px;background:#fff;box-shadow:0 4px 13px #2c1f590d;display:flex;align-items:center;gap:10px;padding:12px 10px;text-align:left;color:var(--navy)}
+.tile:active{transform:scale(.985)}.tile-icon{width:40px;height:40px;border-radius:12px;background:var(--lav);color:var(--dark);display:grid;place-items:center;flex-shrink:0;font-size:20px}.tile-label{font-size:13px;font-weight:800;line-height:1.3}.tile-arrow{margin-left:auto;color:#8c7bb8;font-size:21px}
+.tile.promotions{background:linear-gradient(120deg,#eee5ff,#fff);border-color:#dfd2ff}.tile.wide{grid-column:1/-1;min-height:70px}
+.notice{margin-top:15px;padding:13px;border-radius:13px;background:var(--lav);color:#55418c;font-size:12px;line-height:1.6}
+.action-button{width:100%;border:0;border-radius:11px;padding:13px;font-weight:800;margin-top:12px}.logout-button{background:#fff0f1;color:#a92338;border:1px solid #f4d6dc}
+.bottom-nav{position:fixed;z-index:20;bottom:0;left:0;right:0;background:white;border-top:1px solid #e8e2f4;display:grid;grid-template-columns:repeat(5,1fr);padding:9px 5px max(9px,env(safe-area-inset-bottom));box-shadow:0 -5px 18px #2c1f590f}
+.nav-item{border:0;background:transparent;color:#77748b;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:3px 1px;text-decoration:none}.nav-icon{font-size:23px;line-height:1.2}.nav-item.active{color:var(--dark)}.nav-item.sell .nav-icon{width:39px;height:39px;border-radius:14px;background:linear-gradient(135deg,#8c6bea,#5d3eb8);color:white;display:grid;place-items:center;margin-top:-13px;font-size:25px;box-shadow:0 4px 10px #7655d944}
+#auth-area{max-width:460px;margin:25px auto;padding:22px;background:white;border:1px solid var(--line);border-radius:19px;box-shadow:0 7px 22px #402a7d17}
+#auth-area h1{font-size:24px;margin-bottom:5px;color:var(--dark)}.intro{font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.5}.field-label{display:block;font-size:13px;font-weight:700;margin:13px 0 6px}.field{width:100%;padding:13px;border:1px solid #ded9ea;border-radius:10px;font-size:15px;outline:none;background:white;color:var(--navy)}.field:focus{border-color:var(--purple);box-shadow:0 0 0 3px #7655d91c}
+.password-wrap{position:relative}.password-wrap .field{padding-right:54px}.password-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--dark);font-size:20px;padding:7px}
+.remember-row{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:14px;font-size:12px;color:#514575}.auth-link{color:var(--dark);font-weight:700;text-decoration:none}.auth-button{width:100%;border:0;background:var(--purple);color:white;border-radius:10px;padding:13px;margin-top:12px;font-weight:800}.auth-button.secondary{background:white;color:var(--dark);border:1px solid #d9cff8}.auth-button:disabled{opacity:.6;cursor:not-allowed}.auth-prompt{text-align:center;font-size:13px;color:var(--muted);margin-top:15px}
+.legal-consent{display:flex;align-items:flex-start;gap:9px;margin-top:15px;padding:12px;background:#f8f6ff;border:1px solid #e5def8;border-radius:11px;font-size:12px;line-height:1.55;color:#514575}.legal-consent input{width:17px;height:17px;flex:none;margin-top:1px;accent-color:var(--purple)}.legal-consent a,.legal-footer a{color:var(--dark);font-weight:800;text-decoration:underline}.legal-footer{display:flex;justify-content:center;flex-wrap:wrap;gap:15px;margin-top:7px}
+.message{display:none;margin-top:13px;padding:12px;border-radius:10px;font-size:13px;overflow-wrap:anywhere;line-height:1.5}.success{background:#eaf8ef;color:#176b38}.error{background:#fff0f0;color:#a51d2d}.toast{position:fixed;left:50%;bottom:95px;transform:translateX(-50%);background:#252044;color:white;padding:12px 17px;border-radius:12px;font-size:13px;display:none;z-index:40;max-width:90%;text-align:center;box-shadow:0 5px 18px #0002}
 footer{text-align:center;color:#89859a;font-size:11px;padding:15px}
-
-@media(max-width:380px){
-.profile-banner{padding:15px 11px;gap:10px}
-.avatar{width:68px;height:68px}
-.profile-info h1{font-size:19px}
-.tile{padding:11px 8px;gap:7px;min-height:87px}
-.tile-label{font-size:12px}
-.tile-icon{width:37px;height:37px}
-}
+@media(max-width:390px){.hero{padding:15px 11px;gap:10px}.avatar{width:65px;height:65px}.hero-info h1{font-size:19px}.hero-edit{padding:9px;font-size:11px}.tile{padding:10px 8px;gap:7px}.tile-label{font-size:12px}.tile-icon{width:36px;height:36px}}
 </style>
 </head>
-
 <body>
-
-<header class="topbar">
-<a class="brand" href="index.html">
-<div class="brand-mark">O</div>
-<div>
-<div class="brand-title">OGARS</div>
-<div class="brand-sub">MARKET</div>
-</div>
-</a>
-<button class="icon-button" id="top-settings" type="button" aria-label="Settings">⚙</button>
-</header>
-
+<header class="topbar"><a class="brand" href="index.html"><div class="brand-mark">O</div><div><div class="brand-title">OGARS</div><div class="brand-sub">MARKET</div></div></a><button class="icon-button" id="top-settings" type="button" aria-label="Account settings">⚙</button></header>
 <main>
-
 <section id="auth-area" class="hidden">
-
-<h1 id="auth-title">Welcome back!</h1>
-<p class="intro" id="auth-intro">Sign in to manage your OGARS account.</p>
-
-<form id="auth-form">
-
-<div id="signup-details" class="hidden">
-
-<label class="field-label" for="full-name">Full name</label>
-<input class="field" type="text" id="full-name" autocomplete="name" maxlength="120">
-
-<label class="field-label" for="phone-number">Phone number</label>
-<input class="field" type="tel" id="phone-number" autocomplete="tel">
-
-<label class="field-label" for="whatsapp-number">WhatsApp number</label>
-<input class="field" type="tel" id="whatsapp-number">
-
-<label class="legal-consent" for="legal-agreement">
-<input type="checkbox" id="legal-agreement">
-<span>
-I have read and agree to the
-<a href="terms-and-conditions.html" target="_blank" rel="noopener">Terms &amp; Conditions</a>
-and acknowledge the
-<a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>.
-</span>
-</label>
-
+<h1 id="auth-title">Welcome back!</h1><p class="intro" id="auth-intro">Sign in to manage your OGARS account.</p>
+<form id="auth-form"><div id="signup-details" class="hidden">
+<label class="field-label" for="full-name">Full name</label><input class="field" type="text" id="full-name" autocomplete="name" maxlength="120">
+<label class="field-label" for="phone-number">Phone number</label><input class="field" type="tel" id="phone-number" autocomplete="tel">
+<label class="field-label" for="whatsapp-number">WhatsApp number</label><input class="field" type="tel" id="whatsapp-number">
+<label class="legal-consent" for="legal-agreement"><input type="checkbox" id="legal-agreement"><span>I have read and agree to the <a href="terms-and-conditions.html" target="_blank" rel="noopener">Terms &amp; Conditions</a> and acknowledge the <a href="privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
 </div>
-
-<label class="field-label" for="email">Email address</label>
-<input class="field" type="email" id="email" autocomplete="email" required>
-
-<label class="field-label" for="password">Password</label>
-
-<div class="password-wrap">
-<input class="field" type="password" id="password" minlength="6" autocomplete="current-password" required>
-<button class="password-toggle" type="button" data-password="password" aria-label="Show password">👁</button>
-</div>
-
-<div id="confirm-area" class="hidden">
-
-<label class="field-label" for="confirm-password">Confirm password</label>
-
-<div class="password-wrap">
-<input class="field" type="password" id="confirm-password" minlength="6">
-<button class="password-toggle" type="button" data-password="confirm-password" aria-label="Show password">👁</button>
-</div>
-
-</div>
-
-<div class="remember-row">
-<span>✓ Your login will be remembered on this browser.</span>
-<a href="#" class="auth-link" id="forgot-password">Forgot password?</a>
-</div>
-
-<button class="auth-button" type="submit" id="login-button">Login</button>
-
-<button class="auth-button secondary" type="button" id="signup-button">Create Account</button>
-
-<button class="auth-button secondary" type="button" id="google-button">Continue with Google</button>
-
-<p class="auth-prompt" id="mode-prompt"></p>
-
-</form>
-
-<div id="auth-message" class="message" role="status" aria-live="polite"></div>
-
-<p class="auth-prompt">
-<a href="index.html" class="auth-link">Skip for now — enter as a visitor</a>
-</p>
-
+<label class="field-label" for="email">Email address</label><input class="field" type="email" id="email" autocomplete="email" required>
+<label class="field-label" for="password">Password</label><div class="password-wrap"><input class="field" type="password" id="password" minlength="6" autocomplete="current-password" required><button class="password-toggle" type="button" data-password="password" aria-label="Show password">👁</button></div>
+<div id="confirm-area" class="hidden"><label class="field-label" for="confirm-password">Confirm password</label><div class="password-wrap"><input class="field" type="password" id="confirm-password" minlength="6"><button class="password-toggle" type="button" data-password="confirm-password" aria-label="Show password">👁</button></div></div>
+<div class="remember-row"><span>✓ Your login will be remembered on this browser.</span><a href="#" class="auth-link" id="forgot-password">Forgot password?</a></div>
+<button class="auth-button" type="submit" id="login-button">Login</button><button class="auth-button secondary" type="button" id="signup-button">Create Account</button><button class="auth-button secondary" type="button" id="google-button">Continue with Google</button><p class="auth-prompt" id="mode-prompt"></p>
+</form><div id="auth-message" class="message" role="status" aria-live="polite"></div><p class="auth-prompt"><a href="index.html" class="auth-link">Skip for now — enter as a visitor</a></p>
 </section>
-
 <section id="dashboard" class="hidden">
-
 <div class="page">
-
-<section class="profile-banner">
-
-<div class="avatar" id="profile-avatar">
-<span id="avatar-initials">O</span>
-</div>
-
-<div class="profile-info">
-<h1 id="profile-name">My Account</h1>
-<p id="profile-subtitle">OGARS Customer Account</p>
-<span class="account-pill">● My Account</span>
-</div>
-
+<section class="hero"><div class="avatar" id="profile-avatar"><span id="avatar-initials">O</span></div><div class="hero-info"><h1 id="profile-name">My Account</h1><p id="profile-subtitle">Your OGARS Market account</p><span class="pill">● OGARS Member</span></div><button class="hero-edit" id="edit-profile-top" type="button">Edit Profile</button></section>
+<div class="section-head"><h2>Personal information</h2><button class="text-link" id="edit-profile-link" type="button">Edit details →</button></div>
+<section class="card" aria-label="Profile information">
+<div class="profile-row"><span class="row-icon">👤</span><div class="row-copy"><small>Full name</small><strong id="detail-name">Loading…</strong></div></div>
+<div class="profile-row"><span class="row-icon">✉️</span><div class="row-copy"><small>Email address</small><strong id="detail-email">Loading…</strong></div></div>
+<div class="profile-row"><span class="row-icon">📞</span><div class="row-copy"><small>Phone number</small><strong id="detail-phone">Not added</strong></div><button class="add-link" id="add-phone" type="button">Add number</button></div>
+<div class="profile-row"><span class="row-icon">💬</span><div class="row-copy"><small>WhatsApp number</small><strong id="detail-whatsapp">Not added</strong></div><button class="add-link" id="add-whatsapp" type="button">Add number</button></div>
+<div class="profile-row"><span class="row-icon">📍</span><div class="row-copy"><small>Location</small><strong id="detail-location">Not added</strong></div><button class="add-link" id="add-location" type="button">Add location</button></div>
 </section>
-
-<h2 class="section-title">Your Dashboard</h2>
-
-<section class="tile-grid">
-
-<button class="tile" id="my-adverts-button" type="button">
-<span class="tile-icon">📢</span>
-<span class="tile-label">My Adverts</span>
-<span class="tile-arrow">›</span>
-</button>
-
-<button class="tile" data-coming="Saved Adverts" type="button">
-<span class="tile-icon">🔖</span>
-<span class="tile-label">Saved Adverts</span>
-<span class="tile-arrow">›</span>
-</button>
-
-<button class="tile" data-coming="Notifications" type="button">
-<span class="tile-icon">🔔</span>
-<span class="tile-label">Notifications</span>
-<span class="tile-arrow">›</span>
-</button>
-
-<button class="tile promotions" data-coming="My Promotions" type="button">
-<span class="tile-icon">✨</span>
-<span class="tile-label">My Promotions</span>
-<span class="tile-arrow">›</span>
-</button>
-
-<button class="tile" id="my-account-button" type="button">
-<span class="tile-icon">👤</span>
-<span class="tile-label">My Account</span>
-<span class="tile-arrow">›</span>
-</button>
-
-<button class="tile" data-coming="Give Feedback" type="button">
-<span class="tile-icon">💬</span>
-<span class="tile-label">Give Feedback</span>
-<span class="tile-arrow">›</span>
-</button>
-
-<button class="tile" data-coming="Help & FAQ" type="button">
-<span class="tile-icon">❔</span>
-<span class="tile-label">Help &amp; FAQ</span>
-<span class="tile-arrow">›</span>
-</button>
-
-<button class="tile settings" id="account-settings-button" type="button">
-<span class="tile-icon">⚙️</span>
-<span class="tile-label">Account Settings</span>
-<span class="tile-arrow">›</span>
-</button>
-
+<div class="section-head"><h2>Your OGARS dashboard</h2></div>
+<section class="quick-grid">
+<button class="tile" id="my-adverts-button" type="button"><span class="tile-icon">📢</span><span class="tile-label">My Adverts</span><span class="tile-arrow">›</span></button>
+<button class="tile" data-coming="Saved Adverts" type="button"><span class="tile-icon">🔖</span><span class="tile-label">Saved Adverts</span><span class="tile-arrow">›</span></button>
+<button class="tile" data-coming="Notifications" type="button"><span class="tile-icon">🔔</span><span class="tile-label">Notifications</span><span class="tile-arrow">›</span></button>
+<button class="tile promotions" data-coming="My Promotions" type="button"><span class="tile-icon">✨</span><span class="tile-label">My Promotions</span><span class="tile-arrow">›</span></button>
+<button class="tile" data-coming="Give Feedback" type="button"><span class="tile-icon">💬</span><span class="tile-label">Give Feedback</span><span class="tile-arrow">›</span></button>
+<button class="tile" data-coming="Help & FAQ" type="button"><span class="tile-icon">❔</span><span class="tile-label">Help &amp; FAQ</span><span class="tile-arrow">›</span></button>
+<button class="tile wide" id="account-settings-button" type="button"><span class="tile-icon">⚙️</span><span class="tile-label">Account Settings</span><span class="tile-arrow">›</span></button>
 </section>
-
-<div class="notice">
-Welcome to OGARS Market. Manage your adverts and account from one convenient place.
+<div class="notice">Keep your phone number and WhatsApp details up to date so people can contact you about your adverts. You can update your information at any time.</div>
+<button class="action-button logout-button" id="logout-button" type="button">Sign Out</button>
 </div>
-
-<section class="account-details" id="account-details">
-
-<h2>My Account Details</h2>
-
-<div class="detail-line" id="detail-name"></div>
-<div class="detail-line" id="detail-email"></div>
-<div class="detail-line" id="detail-phone"></div>
-<div class="detail-line" id="detail-whatsapp"></div>
-
-<button class="action-button secondary-button" id="close-details" type="button">
-Close Account Details
-</button>
-
-<button class="action-button logout-button" id="logout-button" type="button">
-Sign Out
-</button>
-
-<div id="account-message" class="message"></div>
-
-</section>
-
-</div>
-
 <nav class="bottom-nav" aria-label="Main navigation">
-
-<a class="nav-item" href="index.html">
-<span class="nav-icon">⌂</span>
-<span>Home</span>
-</a>
-
-<button class="nav-item" data-coming="Saved Adverts" type="button">
-<span class="nav-icon">♡</span>
-<span>Saved</span>
-</button>
-
-<a class="nav-item sell" href="advertise.html">
-<span class="nav-icon">＋</span>
-<span>Sell</span>
-</a>
-
-<button class="nav-item" data-coming="Notifications" type="button">
-<span class="nav-icon">♧</span>
-<span>Notifications</span>
-</button>
-
-<button class="nav-item active" type="button">
-<span class="nav-icon">♙</span>
-<span>Profile</span>
-</button>
-
+<a class="nav-item" href="index.html"><span class="nav-icon">⌂</span><span>Home</span></a>
+<button class="nav-item" data-coming="Saved Adverts" type="button"><span class="nav-icon">♡</span><span>Saved</span></button>
+<a class="nav-item sell" href="advertise.html"><span class="nav-icon">＋</span><span>Sell</span></a>
+<button class="nav-item" data-coming="Notifications" type="button"><span class="nav-icon">♧</span><span>Notifications</span></button>
+<button class="nav-item active" type="button"><span class="nav-icon">♙</span><span>Profile</span></button>
 </nav>
-
 </section>
-
 </main>
-
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-<footer id="footer">
-© 2026 OGARS Market
-<div class="legal-footer">
-<a href="terms-and-conditions.html">Terms &amp; Conditions</a>
-<a href="privacy-policy.html">Privacy Policy</a>
-</div>
-</footer>
-
+<footer id="footer">© 2026 OGARS Market<div class="legal-footer"><a href="terms-and-conditions.html">Terms &amp; Conditions</a><a href="privacy-policy.html">Privacy Policy</a></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
 "use strict";
-
 const SUPABASE_URL="https://pawqsmcswoypuiihfbrr.supabase.co";
 const SUPABASE_KEY="sb_publishable_skeGOdL2kqtHNQwXJjmSSg_exGApfnb";
-
-const supabaseClient=supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY,
-{
-auth:{
-persistSession:true,
-autoRefreshToken:true,
-detectSessionInUrl:true
-}
-}
-);
-
+const supabaseClient=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
-
-const authArea=$("auth-area");
-const dashboard=$("dashboard");
-const authMessage=$("auth-message");
-
-let isSignupMode=false;
-let redirecting=false;
-
-
-/* MESSAGE FUNCTIONS */
-
-function showMessage(element,message,type){
-element.textContent=message;
-element.className="message "+type;
-element.style.display="block";
-}
-
-function clearMessage(element){
-element.textContent="";
-element.style.display="none";
-element.className="message";
-}
-
-
-/* DUPLICATE PHONE ERROR DETECTION */
-
-function isDuplicatePhoneError(error){
-
-const details=[
-error?.message,
-error?.details,
-error?.hint,
-error?.code
-]
-.filter(Boolean)
-.join(" ")
-.toLowerCase();
-
-return (
-details.includes("user_profiles_phone_unique") ||
-details.includes("duplicate key") && details.includes("phone")
-);
-
-}
-
-
-/* GENERIC DATABASE ERROR DETECTION */
-
-function isGenericSignupDatabaseError(error){
-
-const message=(error?.message||"").toLowerCase();
-
-return (
-message.includes("database error saving new user") ||
-message.includes("failed to close prepared statement") ||
-message.includes("unexpected_failure")
-);
-
-}
-
-
-/* TOAST */
-
-function showToast(message){
-
-const toast=$("toast");
-
-toast.textContent=message;
-toast.style.display="block";
-
-clearTimeout(window.ogarsToastTimer);
-
-window.ogarsToastTimer=setTimeout(()=>{
-toast.style.display="none";
-},2800);
-
-}
-
-
-/* DASHBOARD REDIRECT */
-
-function goToDashboard(){
-
-if(redirecting)return;
-
-redirecting=true;
-
-window.location.replace("dashboard.html");
-
-}
-
-
-/* PASSWORD VISIBILITY */
-
-document.querySelectorAll(".password-toggle").forEach(button=>{
-
-button.addEventListener("click",()=>{
-
-const input=$(button.dataset.password);
-
-const showing=input.type==="password";
-
-input.type=showing?"text":"password";
-
-button.textContent=showing?"🙈":"👁";
-
-button.setAttribute(
-"aria-label",
-showing?"Hide password":"Show password"
-);
-
-button.title=showing?"Hide password":"Show password";
-
-});
-
-});
-
-
-/* LOGIN / SIGNUP MODE */
-
-function setAuthMode(signupMode){
-
-isSignupMode=signupMode;
-
-$("signup-details").classList.toggle("hidden",!signupMode);
-
-$("confirm-area").classList.toggle("hidden",!signupMode);
-
-$("full-name").required=signupMode;
-
-$("phone-number").required=signupMode;
-
-$("whatsapp-number").required=signupMode;
-
-$("confirm-password").required=signupMode;
-
-$("legal-agreement").required=signupMode;
-
-$("legal-agreement").checked=false;
-
-$("signup-button").classList.toggle("hidden",!signupMode);
-
-$("login-button").classList.toggle("hidden",signupMode);
-
-$("auth-title").textContent=
-signupMode?"Create your account":"Welcome back!";
-
-$("auth-intro").textContent=
-signupMode
-?"Register to manage your OGARS adverts."
-:"Sign in to manage your OGARS account.";
-
-$("mode-prompt").innerHTML=
-signupMode
-?'Already have an account? <a href="#" class="auth-link" id="mode-link">Login</a>'
-:'Don\'t have an account? <a href="#" class="auth-link" id="mode-link">Create account</a>';
-
-$("mode-link").onclick=event=>{
-
-event.preventDefault();
-
-setAuthMode(!isSignupMode);
-
-};
-
-clearMessage(authMessage);
-
-}
-
-
-/* CHECK EXISTING SESSION */
-
-async function checkExistingSession(){
-
-try{
-
-const {data,error}=await supabaseClient.auth.getSession();
-
-if(error)throw error;
-
-if(data.session){
-
-goToDashboard();
-
-return true;
-
-}
-
-authArea.classList.remove("hidden");
-
-dashboard.classList.add("hidden");
-
-$("footer").style.display="block";
-
-return false;
-
-}catch(error){
-
-console.error("OGARS session check:",error);
-
-authArea.classList.remove("hidden");
-
-return false;
-
-}
-
-}
-
-
-/* LOGIN */
-
-$("auth-form").addEventListener("submit",async event=>{
-
-event.preventDefault();
-
-if(isSignupMode)return;
-
-clearMessage(authMessage);
-
-const email=$("email").value.trim();
-
-const password=$("password").value;
-
-const button=$("login-button");
-
-button.disabled=true;
-
-button.textContent="Signing in...";
-
-try{
-
-const {error}=await supabaseClient.auth.signInWithPassword({
-email,
-password
-});
-
-if(error)throw error;
-
-goToDashboard();
-
-}catch(error){
-
-showMessage(
-authMessage,
-error.message||"Login failed. Please check your details.",
-"error"
-);
-
-}finally{
-
-button.disabled=false;
-
-button.textContent="Login";
-
-}
-
-});
-
-
-/* REGISTRATION */
-
-$("signup-button").addEventListener("click",async()=>{
-
-clearMessage(authMessage);
-
-const fullName=$("full-name").value.trim();
-
-const phoneNumber=$("phone-number").value.trim();
-
-const whatsappNumber=$("whatsapp-number").value.trim();
-
-const email=$("email").value.trim();
-
-const password=$("password").value;
-
-const confirmPassword=$("confirm-password").value;
-
-
-/* REQUIRED FIELDS */
-
-if(
-!fullName||
-!phoneNumber||
-!whatsappNumber||
-!email||
-!password
-){
-
-showMessage(
-authMessage,
-"Please complete all registration fields.",
-"error"
-);
-
-return;
-
-}
-
-
-/* PASSWORD LENGTH */
-
-if(password.length<6){
-
-showMessage(
-authMessage,
-"Your password must be at least 6 characters.",
-"error"
-);
-
-return;
-
-}
-
-
-/* PASSWORD MATCH */
-
-if(password!==confirmPassword){
-
-showMessage(
-authMessage,
-"Your passwords do not match.",
-"error"
-);
-
-return;
-
-}
-
-
-/* TERMS AND CONDITIONS */
-
-if(!$("legal-agreement").checked){
-
-showMessage(
-authMessage,
-"Please agree to the Terms & Conditions and acknowledge the Privacy Policy before creating your account.",
-"error"
-);
-
-$("legal-agreement").focus();
-
-return;
-
-}
-
-
-/* START REGISTRATION */
-
-const button=$("signup-button");
-
-button.disabled=true;
-
-button.textContent="Creating account...";
-
-
-try{
-
-const {data,error}=await supabaseClient.auth.signUp({
-
-email,
-
-password,
-
-options:{
-
-emailRedirectTo:"https://ogarsmarket.com/account.html?confirmed=1",
-
-data:{
-
-full_name:fullName,
-
-phone_number:phoneNumber,
-
-whatsapp_number:whatsappNumber
-
-}
-
-}
-
-});
-
-
-if(error)throw error;
-
-
-/* SUCCESSFUL REGISTRATION */
-
-if(data.session){
-
-goToDashboard();
-
-}else{
-
-showMessage(
-authMessage,
-"Account created successfully. Please check your email and confirm your address. Then return here and log in.",
-"success"
-);
-
-}
-
-}catch(error){
-
-console.error("OGARS registration error:",error);
-
-
-/* DUPLICATE PHONE NUMBER */
-
-if(isDuplicatePhoneError(error)){
-
-showMessage(
-authMessage,
-"This phone number is already registered on OGARS Market. Please log in to your existing account or use a different phone number.",
-"error"
-);
-
-
-/* GENERIC DATABASE SIGNUP ERROR */
-
-}else if(isGenericSignupDatabaseError(error)){
-
-showMessage(
-authMessage,
-"We couldn't create your account. The phone number may already be registered, or there may be a temporary database issue. Please check your phone number and try again.",
-"error"
-);
-
-
-/* OTHER ERRORS */
-
-}else{
-
-showMessage(
-authMessage,
-error.message||"We could not create your account. Please try again.",
-"error"
-);
-
-}
-
-}finally{
-
-button.disabled=false;
-
-button.textContent="Create Account";
-
-}
-
-});
-
-
-/* GOOGLE SIGN-IN */
-
-$("google-button").addEventListener("click",async()=>{
-
-const button=$("google-button");
-
-button.disabled=true;
-
-button.textContent="Connecting to Google...";
-
-try{
-
-const {error}=await supabaseClient.auth.signInWithOAuth({
-
-provider:"google",
-
-options:{
-
-redirectTo:"https://ogarsmarket.com/dashboard.html"
-
-}
-
-});
-
-if(error)throw error;
-
-}catch(error){
-
-showMessage(
-authMessage,
-error.message||"Google sign-in could not start. Please try again.",
-"error"
-);
-
-button.disabled=false;
-
-button.textContent="Continue with Google";
-
-}
-
-});
-
-
-/* PASSWORD RECOVERY */
-
-$("forgot-password").addEventListener("click",async event=>{
-
-event.preventDefault();
-
-const email=$("email").value.trim();
-
-if(!email){
-
-showMessage(
-authMessage,
-"Enter your email address first, then tap Forgot password again.",
-"error"
-);
-
-return;
-
-}
-
-const link=$("forgot-password");
-
-link.style.pointerEvents="none";
-
-link.textContent="Sending...";
-
-try{
-
-const {error}=await supabaseClient.auth.resetPasswordForEmail(
-
-email,
-
-{
-
-redirectTo:"https://ogarsmarket.com/update-password.html"
-
-}
-
-);
-
-if(error)throw error;
-
-showMessage(
-authMessage,
-"If an account exists for that email, a password-reset email will be sent. Check your inbox.",
-"success"
-);
-
-}catch(error){
-
-showMessage(
-authMessage,
-error.message||"We could not request a password reset.",
-"error"
-);
-
-}finally{
-
-link.style.pointerEvents="";
-
-link.textContent="Forgot password?";
-
-}
-
-});
-
-
-/* MY ADVERTS */
-
-$("my-adverts-button").addEventListener("click",()=>{
-
-window.location.href="my-adverts.html";
-
-});
-
-
-/* ACCOUNT DETAILS */
-
-function openAccountDetails(){
-
-const details=$("account-details");
-
-details.style.display="block";
-
-details.scrollIntoView({
-behavior:"smooth",
-block:"nearest"
-});
-
-}
-
-$("my-account-button").addEventListener("click",openAccountDetails);
-
-$("account-settings-button").addEventListener("click",openAccountDetails);
-
-$("top-settings").addEventListener("click",openAccountDetails);
-
-$("close-details").addEventListener("click",()=>{
-
-$("account-details").style.display="none";
-
-});
-
-
-/* SIGN OUT */
-
-$("logout-button").addEventListener("click",async()=>{
-
-const button=$("logout-button");
-
-button.disabled=true;
-
-button.textContent="Signing out...";
-
-try{
-
-const {error}=await supabaseClient.auth.signOut();
-
-if(error)throw error;
-
-redirecting=false;
-
-dashboard.classList.add("hidden");
-
-authArea.classList.remove("hidden");
-
-$("account-details").style.display="none";
-
-setAuthMode(false);
-
-showToast("You have signed out.");
-
-}catch(error){
-
-showMessage(
-$("account-message"),
-error.message||"Sign out failed. Please try again.",
-"error"
-);
-
-}finally{
-
-button.disabled=false;
-
-button.textContent="Sign Out";
-
-}
-
-});
-
-
-/* COMING SOON FEATURES */
-
-document.querySelectorAll("[data-coming]").forEach(button=>{
-
-button.addEventListener("click",()=>{
-
-showToast(
-button.dataset.coming+" will be available soon on OGARS Market."
-);
-
-});
-
-});
-
-
-/* AUTHENTICATION STATE */
-
-supabaseClient.auth.onAuthStateChange((event,session)=>{
-
-if(
-session&&
-event!=="PASSWORD_RECOVERY"&&
-window.location.pathname.endsWith("/account.html")
-){
-
-goToDashboard();
-
-}
-
-});
-
-
-/* INITIALIZE */
-
-setAuthMode(false);
-
-checkExistingSession();
-
+const authArea=$("auth-area"),dashboard=$("dashboard"),authMessage=$("auth-message");
+let isSignupMode=false,redirecting=false,currentUser=null;
+function showMessage(el,msg,type){el.textContent=msg;el.className="message "+type;el.style.display="block"}
+function clearMessage(el){el.textContent="";el.style.display="none";el.className="message"}
+function showToast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(window.ogarsToastTimer);window.ogarsToastTimer=setTimeout(()=>t.style.display="none",2800)}
+function goToDashboard(){if(redirecting)return;redirecting=true;window.location.replace("dashboard.html")}
+function setAuthMode(signup){isSignupMode=signup;$("signup-details").classList.toggle("hidden",!signup);$("confirm-area").classList.toggle("hidden",!signup);$("full-name").required=signup;$("phone-number").required=signup;$("whatsapp-number").required=signup;$("confirm-password").required=signup;$("legal-agreement").required=signup;$("legal-agreement").checked=false;$("signup-button").classList.toggle("hidden",!signup);$("login-button").classList.toggle("hidden",signup);$("auth-title").textContent=signup?"Create your account":"Welcome back!";$("auth-intro").textContent=signup?"Register to manage your OGARS adverts.":"Sign in to manage your OGARS account.";$("mode-prompt").innerHTML=signup?'Already have an account? <a href="#" class="auth-link" id="mode-link">Login</a>':'Don\'t have an account? <a href="#" class="auth-link" id="mode-link">Create account</a>';$("mode-link").onclick=e=>{e.preventDefault();setAuthMode(!isSignupMode)};clearMessage(authMessage)}
+document.querySelectorAll(".password-toggle").forEach(b=>b.addEventListener("click",()=>{const i=$(b.dataset.password),show=i.type==="password";i.type=show?"text":"password";b.textContent=show?"🙈":"👁";b.setAttribute("aria-label",show?"Hide password":"Show password")}));
+async function loadProfile(user){let profile={};const {data,error}=await supabaseClient.from("user_profiles").select("full_name,phone_number,whatsapp_number").eq("id",user.id).maybeSingle();if(error)console.warn("Profile read:",error.message);profile=data||{};const meta=user.user_metadata||{};const name=profile.full_name||meta.full_name||meta.name||user.email?.split("@")[0]||"OGARS Customer";const phone=profile.phone_number||meta.phone_number||"";const whatsapp=profile.whatsapp_number||meta.whatsapp_number||"";const location=meta.location||"";$("profile-name").textContent=name;$("profile-subtitle").textContent=user.email||"OGARS Customer Account";$("detail-name").textContent=name;$("detail-email").textContent=user.email||"Not available";$("detail-phone").textContent=phone||"Not added";$("detail-whatsapp").textContent=whatsapp||"Not added";$("detail-location").textContent=location||"Not added";$("add-phone").textContent=phone?"Edit":"Add number";$("add-whatsapp").textContent=whatsapp?"Edit":"Add number";$("add-location").textContent=location?"Edit":"Add location";const initials=name.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase()||"O";$("avatar-initials").textContent=initials}
+function editProfile(){location.href="edit-profile.html"}
+async function checkSession(){try{const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;if(data.session){currentUser=data.session.user;authArea.classList.add("hidden");dashboard.classList.remove("hidden");$("footer").style.display="none";await loadProfile(currentUser);return}authArea.classList.remove("hidden");dashboard.classList.add("hidden");$("footer").style.display="block"}catch(e){console.error("Session check:",e);authArea.classList.remove("hidden")}}
+$("auth-form").addEventListener("submit",async e=>{e.preventDefault();if(isSignupMode)return;clearMessage(authMessage);const email=$("email").value.trim(),password=$("password").value,b=$("login-button");b.disabled=true;b.textContent="Signing in...";try{const {error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;goToDashboard()}catch(err){showMessage(authMessage,err.message||"Login failed. Please check your details.","error")}finally{b.disabled=false;b.textContent="Login"}});
+function isDuplicatePhoneError(e){const s=[e?.message,e?.details,e?.hint,e?.code].filter(Boolean).join(" ").toLowerCase();return s.includes("user_profiles_phone_unique")||(s.includes("duplicate key")&&s.includes("phone"))}
+$("signup-button").addEventListener("click",async()=>{clearMessage(authMessage);const fullName=$("full-name").value.trim(),phone=$("phone-number").value.trim(),whatsapp=$("whatsapp-number").value.trim(),email=$("email").value.trim(),password=$("password").value,confirm=$("confirm-password").value;if(!fullName||!phone||!whatsapp||!email||!password){showMessage(authMessage,"Please complete all registration fields.","error");return}if(password.length<6){showMessage(authMessage,"Your password must be at least 6 characters.","error");return}if(password!==confirm){showMessage(authMessage,"Your passwords do not match.","error");return}if(!$("legal-agreement").checked){showMessage(authMessage,"Please agree to the Terms & Conditions and acknowledge the Privacy Policy before creating your account.","error");$("legal-agreement").focus();return}const b=$("signup-button");b.disabled=true;b.textContent="Creating account...";try{const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:"https://ogarsmarket.com/account.html?confirmed=1",data:{full_name:fullName,phone_number:phone,whatsapp_number:whatsapp}}});if(error)throw error;if(data.session)goToDashboard();else showMessage(authMessage,"Account created successfully. Please check your email and confirm your address. Then return here and log in.","success")}catch(err){console.error("Registration:",err);showMessage(authMessage,isDuplicatePhoneError(err)?"This phone number is already registered on OGARS Market. Please log in or use a different number.":err.message||"We could not create your account. Please try again.","error")}finally{b.disabled=false;b.textContent="Create Account"}});
+$("google-button").addEventListener("click",async()=>{const b=$("google-button");b.disabled=true;b.textContent="Connecting to Google...";try{const {error}=await supabaseClient.auth.signInWithOAuth({provider:"google",options:{redirectTo:"https://ogarsmarket.com/dashboard.html"}});if(error)throw error}catch(err){showMessage(authMessage,err.message||"Google sign-in could not start. Please try again.","error");b.disabled=false;b.textContent="Continue with Google"}});
+$("forgot-password").addEventListener("click",async e=>{e.preventDefault();const email=$("email").value.trim();if(!email){showMessage(authMessage,"Enter your email address first, then tap Forgot password again.","error");return}const link=$("forgot-password");link.style.pointerEvents="none";link.textContent="Sending...";try{const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:"https://ogarsmarket.com/update-password.html"});if(error)throw error;showMessage(authMessage,"If an account exists for that email, a password-reset email will be sent. Check your inbox.","success")}catch(err){showMessage(authMessage,err.message||"We could not request a password reset.","error")}finally{link.style.pointerEvents="";link.textContent="Forgot password?"}});
+$("my-adverts-button").addEventListener("click",()=>location.href="my-adverts.html");
+["edit-profile-top","edit-profile-link","add-phone","add-whatsapp","add-location","account-settings-button","top-settings"].forEach(id=>$(id).addEventListener("click",editProfile));
+$("logout-button").addEventListener("click",async()=>{const b=$("logout-button");b.disabled=true;b.textContent="Signing out...";try{const {error}=await supabaseClient.auth.signOut();if(error)throw error;location.replace("account.html")}catch(err){showToast(err.message||"Sign out failed. Please try again.");b.disabled=false;b.textContent="Sign Out"}});
+document.querySelectorAll("[data-coming]").forEach(b=>b.addEventListener("click",()=>showToast(b.dataset.coming+" will be available soon on OGARS Market.")));
+supabaseClient.auth.onAuthStateChange((event,session)=>{if(session&&event!=="PASSWORD_RECOVERY"&&location.pathname.endsWith("/account.html"))goToDashboard()});
+setAuthMode(false);checkSession();
 </script>
-
-</body>
-</html>
+</body></html>
