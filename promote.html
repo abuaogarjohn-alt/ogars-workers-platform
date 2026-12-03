@@ -13,7 +13,7 @@
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.category{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left;display:flex;gap:12px;align-items:center;min-height:91px;box-shadow:0 4px 14px #30245f0a;color:var(--ink);width:100%}.category:hover,.category.active{border-color:#aa94ed;box-shadow:0 0 0 3px #7655d915}.cat-icon{width:46px;height:46px;display:grid;place-items:center;background:var(--pale);border-radius:14px;font-size:23px;flex:none}.category strong{display:block;font-size:14px}.category small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.chev{margin-left:auto;color:#8c7bb8;font-size:22px}
 .panel{display:none;background:#fff;border:1px solid var(--line);border-radius:18px;padding:19px;margin-top:17px;box-shadow:0 7px 22px #30245f0a}.panel.open{display:block}.panel h2{font-size:20px;margin:0 0 5px}.panel-intro{color:var(--muted);font-size:13px;margin:0 0 15px}
 .choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.choice{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff}.choice h3{margin:0 0 6px;font-size:16px}.choice p{font-size:12px;color:var(--muted);margin:0 0 12px}.choice button,.primary{border:0;background:var(--p);color:white;border-radius:9px;padding:11px 14px;font-weight:800;font-size:12px}.choice.secondary-choice{background:#fbf9ff}
-.plans{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:13px}.plan{border:1px solid var(--line);border-radius:13px;padding:13px 11px;background:#fff}.plan h3{font-size:14px;margin:0 0 4px}.price{font-size:19px;font-weight:900;color:var(--d);white-space:nowrap}.period{font-size:10px;color:var(--muted)}.plan p{font-size:11px;color:var(--muted);min-height:33px}.plan button{width:100%;border:0;background:var(--pale);color:var(--d);border-radius:8px;padding:9px 5px;font-weight:800;font-size:11px}
+.plans{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:13px}.plan{border:1px solid var(--line);border-radius:13px;padding:13px 11px;background:#fff}.plan h3{font-size:14px;margin:0 0 4px}.price{font-size:19px;font-weight:900;color:var(--d);white-space:nowrap}.period{font-size:10px;color:var(--muted)}.plan p{font-size:11px;color:#51466f;font-weight:800;min-height:33px}.plan button{width:100%;border:0;background:var(--pale);color:var(--d);border-radius:8px;padding:9px 5px;font-weight:800;font-size:11px}
 .promo-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}.promo{border:1px solid var(--line);border-radius:13px;padding:15px}.promo strong{display:block;font-size:14px}.promo .price{margin:5px 0}.promo p{font-size:11px;color:var(--muted);margin:0 0 10px}.promo button{border:0;border-radius:8px;background:#fff1e9;color:#a83b08;padding:9px 12px;font-weight:800;font-size:11px}
 .limits{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px}.limits th,.limits td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}.limits th{color:#55418c;background:#f7f3ff}.limits td:not(:first-child),.limits th:not(:first-child){text-align:center}
 .note{background:#f7f3ff;border:1px solid #e6ddfa;border-radius:11px;padding:12px;font-size:12px;color:#55418c;margin-top:14px}.warning{background:#fff8ed;border-color:#f4dfbd;color:#76501b}
@@ -79,11 +79,11 @@ const sellerPlans=[
   ["Legend","GH₵199.99","Monthly category package"]
 ];
 const seekerPlans=[
-  ["Free","GH₵0","10 agent · 0 direct"],
-  ["Bossu","GH₵39.99","30 agent · 10 direct"],
-  ["Senior","GH₵69.99","60 agent · 30 direct"],
-  ["Champion","GH₵129.99","Unlimited agent · 60 direct"],
-  ["Legend","GH₵199.99","Unlimited agent · unlimited direct"]
+  ["Free","GH₵0","10 agent-listed properties · 0 landlord-listed properties"],
+  ["Bossu","GH₵39.99","30 agent-listed properties · 10 landlord-listed properties"],
+  ["Senior","GH₵69.99","60 agent-listed properties · 30 landlord-listed properties"],
+  ["Champion","GH₵129.99","Unlimited agent-listed properties · 60 landlord-listed properties"],
+  ["Legend","GH₵199.99","Unlimited agent-listed properties · Unlimited landlord-listed properties"]
 ];
 
 function showPanel(id){
