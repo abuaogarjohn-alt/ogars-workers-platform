@@ -154,20 +154,18 @@ document.addEventListener("click",event=>{
     const planName=planButton.dataset.plan;
     const kind=planButton.dataset.kind;
 
-    if(kind==="seeker"){
-      status("Property seeker payments are not connected yet. The current payment approval function does not create property seeker entitlements. Please do not send money for a seeker package until this pathway is implemented.");
-      return;
-    }
     if(planName==="Free"){
-      status("The Free package does not require a payment. It is not submitted through the paid MoMo checkout.");
+      status(kind==="seeker"
+        ?"The Free property seeker plan does not require payment. Free-plan activation is handled separately and is not part of the paid MoMo checkout."
+        :"The Free package does not require a payment. It is not submitted through the paid MoMo checkout.");
       return;
     }
 
     goToPayment({
-      purpose:"seller_subscription",
+      purpose:kind==="seeker"?"seeker_subscription":"seller_subscription",
       plan_code:planName.toLowerCase(),
       plan_name:planName,
-      category:selectedCategory||""
+      category:kind==="seeker"?"properties":(selectedCategory||"")
     });
     return;
   }
