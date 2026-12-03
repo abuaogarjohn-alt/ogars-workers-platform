@@ -16,7 +16,7 @@
  <section class="card"><h1>Pay for an OGARS service</h1><p class="muted">Choose a service, make payment with MTN MoMo, then submit your transaction reference. Your service will only be activated after OGARS verifies the payment.</p><div id="auth-message" class="notice">Checking your OGARS account...</div></section>
  <form id="payment-form" class="card hidden">
   <h2>1. Select what you want to pay for</h2>
-  <div class="field"><label for="purpose">Service type</label><select id="purpose" required><option value="seller_subscription">Seller subscription</option><option value="seeker_subscription">Property seeker subscription</option><option value="advert_promotion">Ordinary advert promotion</option><option value="top_recommended">Top Recommended placement</option><option value="billboard">Electronic billboard campaign</option></select></div>
+  <div class="field"><label for="purpose">Service type</label><select id="purpose" required><option value="seller_subscription">Seller subscription</option><option value="seeker_subscription">Property search plan</option><option value="advert_promotion">Ordinary advert promotion</option><option value="top_recommended">Top Recommended placement</option><option value="billboard">Electronic billboard campaign</option></select></div>
   <div class="field" id="plan-wrap"><label for="plan" id="plan-label">Seller plan</label><select id="plan" required></select></div>
   <div class="grid hidden" id="duration-wrap"><div class="field"><label for="duration">Duration</label><select id="duration"><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></div><div class="field" id="listing-wrap"><label for="listing-id">Advert / listing ID</label><input id="listing-id" placeholder="Paste the advert ID"></div></div>
   <div class="field hidden" id="category-wrap"><label for="listing-category">Advert category</label><input id="listing-category" placeholder="e.g. Phones & Tablets"></div>
@@ -46,7 +46,7 @@ let user=null,plans=[],seekerPlans=[],prices=[],initializing=true;
 const money=n=>"GH₵"+Number(n).toFixed(2);
 const purposeLabels={
   seller_subscription:"Seller subscription",
-  seeker_subscription:"Property seeker subscription",
+  seeker_subscription:"Property search plan",
   advert_promotion:"Ordinary advert promotion",
   top_recommended:"Top Recommended placement",
   billboard:"Electronic billboard campaign"
@@ -90,7 +90,7 @@ function switchFields(){
     if(source.some(x=>x.plan_code===current))$("plan").value=current;
   }
   $("plan-wrap").classList.toggle("hidden",!subscription);
-  $("plan-label").textContent=purpose==="seeker_subscription"?"Property seeker plan":"Seller plan";
+  $("plan-label").textContent=purpose==="seeker_subscription"?"Property search plan":"Seller plan";
   $("duration-wrap").classList.toggle("hidden",subscription);
   $("listing-wrap").classList.toggle("hidden",subscription||billboard);
   $("category-wrap").classList.toggle("hidden",subscription||billboard);
