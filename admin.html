@@ -494,6 +494,8 @@ function tab(name){
  if(name==="staff"){loadStaff();loadStaffActivity();}
   if(name==="trust")loadTrustComplaints();
  if(name==="payments")loadMomoPayments();
+ if(name==="finance")loadFinanceReport();
+ if(name==="notifications")loadAdminNotifications();
 }
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.tab)));
 $("momo-status-filter").addEventListener("change",loadMomoPayments);
