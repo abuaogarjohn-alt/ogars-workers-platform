@@ -213,7 +213,7 @@ function renderAdverts(){
   if(sort==="oldest")list.sort((a,b)=>time(a)-time(b));
   if(sort==="low")list.sort((a,b)=>(priceNumber(a)??Infinity)-(priceNumber(b)??Infinity));
   if(sort==="high")list.sort((a,b)=>(priceNumber(b)??-Infinity)-(priceNumber(a)??-Infinity));
-  list=list.slice(0,12);
+  list=list.slice(0,60);
   $("adverts-status").textContent=adverts.length?"Showing "+list.length+" recent adverts.":"No active adverts are available right now. Please visit All Adverts to browse.";
   $("adverts-grid").innerHTML=list.length?list.map(a=>{
     const title=esc(titleOf(a)),desc=esc(descOf(a)),loc=esc(locationOf(a));
@@ -228,7 +228,7 @@ async function loadAdverts() {
 
   try {
     const url = SUPABASE_URL + "/rest/v1/" + TABLE +
-      "?select=*&order=created_at.desc&limit=100";
+      "?select=*&order=created_at.desc&limit=300";
 
     const r = await fetch(url, {
       headers: {
