@@ -80,6 +80,19 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 .moderation-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .moderation-actions .btn{min-width:112px}
 
+
+.finance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.finance-stat{border:1px solid var(--line);border-radius:11px;padding:13px;background:#fff}
+.finance-stat span{display:block;font-size:11px;color:var(--muted)}
+.finance-stat strong{display:block;font-size:21px;color:var(--purple);margin-top:6px}
+.form-grid{display:grid;grid-template-columns:1fr;gap:9px;margin:12px 0}
+.form-grid input,.form-grid select{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:13px;background:white;color:var(--ink);min-width:0}
+.finance-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}
+.finance-table th,.finance-table td{text-align:left;padding:9px 7px;border-bottom:1px solid var(--line);vertical-align:top}
+.finance-table th{color:var(--muted);font-weight:bold}
+.inline-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+@media(min-width:650px){.finance-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.form-grid{grid-template-columns:1fr 1fr}}
+
 </style>
 </head>
 <body>
@@ -116,6 +129,8 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
   <button class="tab" data-tab="vip">🎬 VIP Videos</button>
   <button class="tab" data-tab="staff">👥 Staff</button>
   <button class="tab" data-tab="payments">💳 Payments</button>
+  <button class="tab" data-tab="finance">📊 Finance</button>
+  <button class="tab" data-tab="notifications">🔔 Notifications</button>
   <button class="tab" data-tab="trust">⭐ Seller Trust</button>
  </div>
 
@@ -262,6 +277,61 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
   <p class="small" style="margin:12px 0">OGARS payment number: <strong>+233 54 335 8188</strong></p>
   <select class="filter" id="momo-status-filter" style="margin:10px 0"><option value="pending">Awaiting verification</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="">All submissions</option></select>
   <div id="momo-payment-list" class="loading">Loading MoMo submissions...</div>
+  <div class="section-head" style="margin-top:24px"><h2>Record a Direct MoMo Payment</h2></div>
+  <p class="small">Use this only after confirming the payment in the actual OGARS wallet. The database determines the package price; do not enter or guess an amount. A transaction reference can only be recorded once.</p>
+  <form id="manual-payment-form" class="trust-form">
+   <input id="manual-customer-search" placeholder="Search customer by name, email or phone" autocomplete="off">
+   <div id="manual-customer-results" class="small">Search for and select the customer who made the payment.</div>
+   <input id="manual-customer-id" type="hidden">
+   <div class="form-grid">
+    <select id="manual-purpose" required>
+     <option value="">Select payment package</option>
+     <option value="seller_subscription">Seller subscription</option>
+     <option value="seeker_subscription">Job seeker subscription</option>
+     <option value="advert_promotion">Ordinary advert promotion</option>
+     <option value="top_recommended">Top Recommended placement</option>
+     <option value="billboard">Electronic billboard campaign</option>
+    </select>
+    <input id="manual-reference" placeholder="Exact MTN MoMo transaction reference" required>
+    <select id="manual-plan" style="display:none">
+     <option value="">Select subscription plan</option>
+    </select>
+    <select id="manual-duration" style="display:none">
+     <option value="">Select duration</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option>
+    </select>
+    <input id="manual-listing-id" type="number" min="1" step="1" placeholder="Advert / listing ID" style="display:none">
+    <input id="manual-campaign-title" placeholder="Campaign title" style="display:none">
+    <input id="manual-media-url" type="url" placeholder="Billboard media URL" style="display:none">
+    <select id="manual-media-type" style="display:none"><option value="">Media type</option><option value="image">Image</option><option value="video">Video</option></select>
+   </div>
+   <textarea id="manual-admin-notes" placeholder="Administrator note (optional)" style="min-height:75px"></textarea>
+   <button class="btn" id="manual-payment-submit" type="submit">Record verified payment</button>
+  </form>
+ </section>
+
+
+ <section class="panel section" id="panel-finance">
+  <div class="section-head"><h2>Financial Records & Revenue</h2><button class="btn secondary" id="refresh-finance">Refresh</button></div>
+  <p class="small">Only successful, verified payments are included. Pending and rejected claims are excluded. Reporting is calculated securely in the database.</p>
+  <select class="filter" id="finance-period" style="margin:12px 0">
+   <option value="day">Today</option><option value="week" selected>This week</option><option value="month">This month</option><option value="all">All time</option>
+  </select>
+  <div class="finance-grid">
+   <div class="finance-stat"><span>Verified revenue</span><strong id="finance-total">—</strong></div>
+   <div class="finance-stat"><span>Transactions</span><strong id="finance-count">—</strong></div>
+   <div class="finance-stat"><span>Seller subscriptions</span><strong id="finance-seller">—</strong></div>
+   <div class="finance-stat"><span>Other packages</span><strong id="finance-other">—</strong></div>
+  </div>
+  <h3 style="font-size:14px;margin:18px 0 8px">Revenue by package</h3>
+  <div id="finance-breakdown" class="loading">Select Finance to load verified revenue.</div>
+  <h3 style="font-size:14px;margin:18px 0 8px">Recent verified transactions</h3>
+  <div id="finance-recent" class="loading">Loading transactions...</div>
+ </section>
+
+ <section class="panel section" id="panel-notifications">
+  <div class="section-head"><h2>Administrator Notifications</h2><button class="btn secondary" id="refresh-admin-notifications">Refresh</button></div>
+  <p class="small">Payment claims and review updates sent to this administrator account.</p>
+  <div id="admin-notifications-list" class="loading">Open this tab to load notifications.</div>
  </section>
 
  <section class="panel section" id="panel-trust">
@@ -428,6 +498,135 @@ function tab(name){
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>tab(b.dataset.tab)));
 $("momo-status-filter").addEventListener("change",loadMomoPayments);
 $("refresh-momo").addEventListener("click",loadMomoPayments);
+
+
+/* FINANCE REPORT — server-side admin-only aggregation */
+function money(value,currency="GHS"){
+ const n=Number(value||0);
+ try{return new Intl.NumberFormat("en-GH",{style:"currency",currency:currency||"GHS",minimumFractionDigits:2}).format(n)}
+ catch(_){return (currency||"GHS")+" "+n.toFixed(2)}
+}
+async function loadFinanceReport(){
+ const breakdown=$("finance-breakdown"),recent=$("finance-recent");
+ breakdown.innerHTML='<div class="loading">Calculating verified revenue...</div>';
+ recent.innerHTML='<div class="loading">Loading recent verified transactions...</div>';
+ try{
+  const {data,error}=await db.rpc("ogars_admin_revenue_report",{p_period:$("finance-period").value});
+  if(error)throw error;
+  const report=data||{};
+  const currency=report.currency||"GHS";
+  $("finance-total").textContent=money(report.total_amount,currency);
+  $("finance-count").textContent=Number(report.transaction_count||0).toLocaleString();
+  const groups=report.breakdown||[];
+  const sellerTotal=groups.filter(x=>x.payment_purpose==="seller_subscription").reduce((n,x)=>n+Number(x.total_amount||0),0);
+  $("finance-seller").textContent=money(sellerTotal,currency);
+  $("finance-other").textContent=money(Number(report.total_amount||0)-sellerTotal,currency);
+  breakdown.innerHTML=groups.length?`<div style="overflow-x:auto"><table class="finance-table"><thead><tr><th>Package</th><th>Transactions</th><th>Revenue</th></tr></thead><tbody>${groups.map(x=>`<tr><td>${safe(x.package_label||x.payment_purpose||"Other")}</td><td>${Number(x.transaction_count||0).toLocaleString()}</td><td><strong>${money(x.total_amount,x.currency||currency)}</strong></td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">No verified payments for this period.</div>';
+  const rows=report.recent||[];
+  recent.innerHTML=rows.length?rows.map(r=>`<article class="item"><h3>${safe(r.package_label||r.payment_purpose||"Payment")} · ${money(r.amount,r.currency||currency)}</h3><div class="meta">Customer ID: ${safe(r.user_id||"Not available")}</div><div class="meta">MoMo reference: ${safe(r.provider_reference||"Not available")}</div><div class="meta">Provider: ${safe(r.provider||"Not specified")} · Verified: ${safe(formatDate(r.verified_at||r.paid_at||r.created_at))}</div><span class="status good">Verified / succeeded</span></article>`).join(""):'<div class="empty">No verified transactions in this period.</div>';
+ }catch(e){
+  breakdown.innerHTML='<div class="empty">Could not load financial report: '+safe(e.message)+'</div>';
+  recent.innerHTML='<div class="empty">Financial records are unavailable.</div>';
+  showError("Finance report error: "+e.message);
+ }
+}
+$("finance-period").addEventListener("change",loadFinanceReport);
+$("refresh-finance").addEventListener("click",loadFinanceReport);
+
+/* ADMIN NOTIFICATIONS */
+async function loadAdminNotifications(){
+ const list=$("admin-notifications-list");list.innerHTML='<div class="loading">Loading administrator notifications...</div>';
+ try{
+  const {data,error}=await db.from("ogars_notifications").select("id,notification_type,title,message,is_read,created_at").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(100);
+  if(error)throw error;
+  const rows=data||[];
+  if(!rows.length){list.innerHTML='<div class="empty">No administrator notifications yet.</div>';return}
+  list.innerHTML=rows.map(n=>`<article class="item"><h3>${safe(n.title||"OGARS notification")}</h3><div class="meta">${safe(n.message||"")}</div><div class="meta">${safe(formatDate(n.created_at))}</div><span class="status ${n.is_read?"":"good"}">${n.is_read?"Read":"Unread"}</span>${!n.is_read?`<div class="actions"><button class="btn secondary" onclick="markAdminNotificationRead('${safe(n.id)}')">Mark as read</button></div>`:""}</article>`).join("");
+ }catch(e){list.innerHTML='<div class="empty">Could not load notifications: '+safe(e.message)+'</div>';showError("Admin notifications error: "+e.message)}
+}
+async function markAdminNotificationRead(id){
+ try{const {error}=await db.from("ogars_notifications").update({is_read:true}).eq("id",id).eq("user_id",currentUser.id);if(error)throw error;await loadAdminNotifications()}
+ catch(e){showError("Could not update notification: "+e.message)}
+}
+$("refresh-admin-notifications").addEventListener("click",loadAdminNotifications);
+
+/* MANUAL VERIFIED MOMO PAYMENT */
+let manualCustomerTimer=null;
+function updateManualPaymentFields(){
+ const purpose=$("manual-purpose").value;
+ const subscription=purpose==="seller_subscription"||purpose==="seeker_subscription";
+ const promotion=purpose==="advert_promotion"||purpose==="top_recommended";
+ const billboard=purpose==="billboard";
+ $("manual-plan").style.display=subscription?"block":"none";
+ $("manual-duration").style.display=promotion||billboard?"block":"none";
+ $("manual-listing-id").style.display=promotion?"block":"none";
+ $("manual-campaign-title").style.display=billboard?"block":"none";
+ $("manual-media-url").style.display=billboard?"block":"none";
+ $("manual-media-type").style.display=billboard?"block":"none";
+ $("manual-plan").required=subscription;
+ $("manual-duration").required=promotion||billboard;
+ $("manual-listing-id").required=promotion;
+ $("manual-campaign-title").required=billboard;
+ $("manual-media-url").required=billboard;
+ $("manual-media-type").required=billboard;
+}
+$("manual-purpose").addEventListener("change",()=>{updateManualPaymentFields();loadManualPlans()});
+async function loadManualPlans(){
+ const purpose=$("manual-purpose").value,select=$("manual-plan");
+ if(purpose!=="seller_subscription"&&purpose!=="seeker_subscription")return;
+ select.innerHTML='<option value="">Loading plans...</option>';
+ const table=purpose==="seller_subscription"?"ogars_subscription_plans":"ogars_seeker_plans";
+ try{
+  const {data,error}=await db.from(table).select("plan_code,plan_name,price,currency").eq("is_active",true).order("display_order",{ascending:true});
+  if(error)throw error;
+  select.innerHTML='<option value="">Select subscription plan</option>'+(data||[]).filter(p=>Number(p.price)>0).map(p=>`<option value="${safe(p.plan_code)}">${safe(p.plan_name)} · ${money(p.price,p.currency||"GHS")}</option>`).join("");
+  if(!(data||[]).some(p=>Number(p.price)>0))select.innerHTML='<option value="">No paid plans are available</option>';
+ }catch(e){select.innerHTML='<option value="">Could not load plans</option>';showError("Could not load subscription plans: "+e.message)}
+}
+$("manual-customer-search").addEventListener("input",()=>{
+ clearTimeout(manualCustomerTimer);
+ manualCustomerTimer=setTimeout(searchManualCustomers,350);
+});
+async function searchManualCustomers(){
+ const term=$("manual-customer-search").value.trim(),box=$("manual-customer-results");
+ $("manual-customer-id").value="";
+ if(term.length<2){box.textContent="Enter at least 2 characters to search.";return}
+ box.textContent="Searching customer accounts...";
+ try{
+  const pattern="%"+term.replace(/[,%()]/g," ")+"%";
+  const {data,error}=await db.from("user_profiles").select("id,full_name,email,phone_number").or("full_name.ilike."+pattern+",email.ilike."+pattern+",phone_number.ilike."+pattern).limit(12);
+  if(error)throw error;
+  if(!data?.length){box.textContent="No matching customer profiles found.";return}
+  box.innerHTML=data.map(u=>`<button type="button" class="btn secondary" style="display:block;width:100%;text-align:left;margin:5px 0" onclick="selectManualCustomer('${safe(u.id)}','${safe(u.full_name||u.email||u.phone_number||"Customer").replace(/'/g,"&#39;")}')">${safe(u.full_name||"Name not added")} · ${safe(u.email||"No email")} · ${safe(u.phone_number||"No phone")}<br><span class="small">${safe(u.id)}</span></button>`).join("");
+ }catch(e){box.textContent="Customer search failed: "+e.message}
+}
+function selectManualCustomer(id,label){$("manual-customer-id").value=id;$("manual-customer-search").value=label;$("manual-customer-results").textContent="Selected customer: "+label+" ("+id+")"}
+$("manual-payment-form").addEventListener("submit",async e=>{
+ e.preventDefault();clearError();
+ const purpose=$("manual-purpose").value,customerId=$("manual-customer-id").value,reference=$("manual-reference").value.trim();
+ if(!customerId){showError("Search for and select the correct customer first.");return}
+ if(!purpose||!reference){showError("Select a package and enter the exact MoMo transaction reference.");return}
+ const subscription=purpose==="seller_subscription"||purpose==="seeker_subscription";
+ const promotion=purpose==="advert_promotion"||purpose==="top_recommended";
+ const billboard=purpose==="billboard";
+ if(subscription&&!$("manual-plan").value){showError("Select the subscription plan.");return}
+ if((promotion||billboard)&&!$("manual-duration").value){showError("Select the payment duration.");return}
+ if(promotion&&(!$("manual-listing-id").value||!/^\\d+$/.test($("manual-listing-id").value))){showError("Enter the numeric advert/listing ID.");return}
+ if(billboard&&(!$("manual-campaign-title").value.trim()||!$("manual-media-url").value.trim()||!$("manual-media-type").value)){showError("Enter the campaign title, media URL and media type.");return}
+ const warning="Only continue if you personally verified this exact transaction in the OGARS MTN MoMo wallet. The system will use the database package price and record the payment as successful. Do not proceed based on a screenshot alone.\n\nCustomer: "+customerId+"\nReference: "+reference+"\nPackage: "+purpose;
+ if(!confirm(warning))return;
+ const button=$("manual-payment-submit");button.disabled=true;button.textContent="Recording verified payment...";
+ try{
+  const args={p_user_id:customerId,p_payment_purpose:purpose,p_transaction_reference:reference,p_plan_code:subscription?$("manual-plan").value:null,p_duration_type:promotion||billboard?$("manual-duration").value:null,p_listing_id:promotion?Number($("manual-listing-id").value):null,p_campaign_title:billboard?$("manual-campaign-title").value.trim():null,p_media_url:billboard?$("manual-media-url").value.trim():null,p_media_type:billboard?$("manual-media-type").value:null,p_admin_notes:$("manual-admin-notes").value.trim()||null};
+  const {data,error}=await db.rpc("ogars_admin_record_manual_payment",args);
+  if(error)throw error;
+  alert("Verified payment recorded successfully. The customer has been notified. Any promotion or billboard request remains pending its separate content approval.");
+  e.currentTarget.reset();$("manual-customer-id").value="";$("manual-customer-results").textContent="Search for and select the customer who made the payment.";updateManualPaymentFields();
+  await Promise.all([loadMomoPayments(),loadFinanceReport()]);
+ }catch(err){showError("Could not record manual payment: "+err.message)}
+ finally{button.disabled=false;button.textContent="Record verified payment"}
+});
+updateManualPaymentFields();
 
 async function checkAdmin(){
  try{
