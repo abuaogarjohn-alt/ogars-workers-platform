@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OGARS Email Test</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f7f4fb;color:#241b2f;margin:0;padding:24px 16px}
+main{max-width:520px;margin:32px auto;background:#fff;border:1px solid #e8def2;border-radius:18px;padding:24px;box-shadow:0 8px 28px #2b174010}
+h1{font-size:23px;color:#7040a5;margin:0 0 8px}p{line-height:1.5;color:#5e5665}
+button{width:100%;border:0;border-radius:10px;background:#7040a5;color:#fff;padding:15px;font-size:16px;font-weight:700;margin-top:16px}
+button:disabled{opacity:.55}#status{margin-top:18px;padding:13px;border-radius:10px;background:#f3eef8;white-space:pre-wrap;overflow-wrap:anywhere}
+.small{font-size:12px;color:#766d7d}
+</style></head><body><main>
+<h1>OGARS MARKET</h1><h2>Email delivery test</h2>
+<p>This temporary page uses your existing OGARS administrator login. It does not display or ask you to copy your access token.</p>
+<p id="account">Checking your administrator session…</p>
+<button id="send" disabled>Send test email</button>
+<div id="status" role="status">Please wait…</div>
+<p class="small">After testing, remove this temporary file from your GitHub repository.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  const SUPABASE_URL = "https://pawqsmcswoypuiihfbrr.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_skeGOdL2kqtHNQwXJjmSSg_exGApfnb";
+  const AUTH_STORAGE_KEY = "sb-pawqsmcswoypuiihfbrr-auth-token";
+  const adminAuthStorage = {
+    getItem(key){return localStorage.getItem(key)??sessionStorage.getItem(key)},
+    setItem(key,value){
+      if(localStorage.getItem(AUTH_STORAGE_KEY)){localStorage.setItem(key,value);sessionStorage.removeItem(key)}
+      else{sessionStorage.setItem(key,value);localStorage.removeItem(key)}
+    },
+    removeItem(key){localStorage.removeItem(key);sessionStorage.removeItem(key)}
+  };
+  const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+    auth:{storage:adminAuthStorage,storageKey:AUTH_STORAGE_KEY,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
+  });
+  const account=document.getElementById("account"),button=document.getElementById("send"),status=document.getElementById("status");
+  async function checkSession(){
+    const {data,error}=await db.auth.getSession();
+    if(error||!data.session){account.textContent="No active OGARS login was found in this browser.";status.textContent="Sign in to OGARS Market in this same browser, then reload this page.";return}
+    account.textContent="Signed in as: "+(data.session.user.email||"OGARS account");
+    button.disabled=false;status.textContent="Ready. Tap the button to send a test email to the administrator account.";
+  }
+  button.addEventListener("click",async()=>{
+    button.disabled=true;status.textContent="Sending test email…";
+    try{
+      const {data,error}=await db.functions.invoke("ogars-notifications",{body:{}});
+      if(error){
+        let detail=error.message||"Function request failed.";
+        if(error.context&&typeof error.context.json==="function"){try{detail+="\n"+JSON.stringify(await error.context.json())}catch(_){}}
+        status.textContent="TEST FAILED\n"+detail;
+      }else if(data&&data.success){
+        status.textContent="SUCCESS\nResend accepted the test email.\nRecipient: "+data.recipient+"\nEmail ID: "+data.email_id;
+      }else{status.textContent="FUNCTION RESPONSE\n"+JSON.stringify(data,null,2)}
+    }catch(e){status.textContent="TEST FAILED\n"+(e.message||String(e))}
+    finally{button.disabled=false}
+  });
+  checkSession();
+})();
+</script></body></html>
