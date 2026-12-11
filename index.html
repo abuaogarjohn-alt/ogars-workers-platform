@@ -149,7 +149,7 @@ body{background:linear-gradient(180deg,#f0edff 0,#fff 300px,#f8f7ff 100%);color:
  <div class="wrap toprow">
   <a class="brand" href="index.html" aria-label="OGARS Platform home"><span class="brand-mark header-property-mark" aria-hidden="true">⌂</span><span><span class="brand-name">OGARS<small>MARKET</small></span></span></a>
   <form class="head-search" id="search-form" action="search.html" method="get"><input name="q" id="search-query" type="search" placeholder="Quick search adverts…" aria-label="Quick search adverts"><select name="location" id="search-location" aria-label="Choose location"><option value="">All Ghana</option><option>Accra</option><option>Tema</option><option>Kumasi</option><option>Kasoa</option><option>Achimota</option><option>Madina</option><option>Lapaz</option><option>East Legon</option></select><button class="btn btn-orange" type="submit">Search</button></form>
-  <div class="head-actions"><a class="text-btn" href="account.html">Login</a><a class="btn btn-orange post-top" href="advertise.html">＋ Post Ad</a><button id="menu-button" class="mobile-menu" aria-label="Open menu" aria-expanded="false">☰</button></div>
+  <div class="head-actions"><a class="text-btn" href="account.html">Login</a><a class="btn btn-orange post-top" href="advertise.html">＋ Post Ad</a></div>
  </div>
  <div class="navrow" id="mobile-nav"><nav class="wrap navlinks" aria-label="Main navigation"><a class="active" href="index.html">⌂ Home</a><a href="explore.html">▦ All Adverts</a><a href="vehicles.html">🚘 Vehicles</a><a href="find-property.html">⌂ Property</a><a href="find-products.html">▣ Products</a><a href="jobs-employment.html">▤ Jobs</a><a href="workers.html">♙ Workers</a><a href="business.html">▣ Businesses</a><a href="advertise.html">＋ Post an Advert</a><a href="my-adverts.html">My Adverts</a></nav></div>
 </header>
@@ -202,7 +202,21 @@ const priceOf=a=>val(a,["price","amount","advert_price","price_ghs","asking_pric
 function priceNumber(a){const p=priceOf(a);if(p===null||p==="")return null;const n=Number(String(p).replace(/[^\d.-]/g,""));return Number.isFinite(n)?n:null}
 function money(a){const p=priceOf(a);if(p===null||p==="")return "";const n=priceNumber(a);if(n!==null&&n>0)return "GH₵ "+n.toLocaleString("en-GH",{maximumFractionDigits:2});if(String(p).toLowerCase().includes("free"))return "Free";return ""}
 function imageOf(a){let x=val(a,["image_url","imageUrl","image","photo_url","photo","cover_image","coverImage","thumbnail","main_image","image_urls","images","photos","photo_urls"],"");if(Array.isArray(x))x=x[0]||"";if(typeof x==="string"&&x.includes(",")&&!x.trim().startsWith("["))x=x.split(",").map(v=>v.trim()).filter(Boolean)[0]||"";if(typeof x==="string"&&x.trim().startsWith("[")){try{const j=JSON.parse(x);if(Array.isArray(j))x=j[0]||""}catch(e){}}if(x&&typeof x==="object")x=x.url||x.publicUrl||x.public_url||x.path||"";if(typeof x!=="string"||!x.trim())return FALLBACK_IMAGE;x=x.trim();if(/^https?:\/\//i.test(x))return x;if(!x.startsWith("/"))return SUPABASE_URL+"/storage/v1/object/public/discover-photos/"+x;return FALLBACK_IMAGE}
-function active(a){const s=String(val(a,["status","approval_status","listing_status"],"")).toLowerCase();if(["deleted","rejected","inactive","expired","removed"].includes(s)||a.is_active===false||a.active===false)return false;const e=val(a,["expires_at","expiry_date","expires_on"],null);if(e){const t=new Date(e).getTime();if(Number.isFinite(t)&&t<Date.now())return false}return true}
+function active(a){
+  // Public homepage placement requires explicit administrator approval.
+  const moderation = String(a.moderation_status || "").trim().toLowerCase();
+  if (moderation !== "approved") return false;
+
+  const status = String(val(a,["status","approval_status","listing_status"],"")).toLowerCase();
+  if (["deleted","rejected","inactive","expired","removed","pending"].includes(status) || a.is_active === false || a.active === false) return false;
+
+  const expires = val(a,["expires_at","expiry_date","expires_on"],null);
+  if (expires) {
+    const time = new Date(expires).getTime();
+    if (Number.isFinite(time) && time < Date.now()) return false;
+  }
+  return true;
+}
 function ago(v){if(!v)return "Recently posted";const d=new Date(v);if(Number.isNaN(d.getTime()))return "Recently posted";const m=Math.max(0,Math.floor((Date.now()-d.getTime())/60000));if(m<60)return m<2?"Just now":m+" minutes ago";const h=Math.floor(m/60);if(h<24)return h+" hour"+(h===1?"":"s")+" ago";const days=Math.floor(h/24);if(days<7)return days+" day"+(days===1?"":"s")+" ago";return d.toLocaleDateString("en-GH",{day:"numeric",month:"short"})}
 function advertUrl(a){const id=val(a,["id","advert_id","listing_id"],null);return id===null?"discover.html":"discover-details.html?id="+encodeURIComponent(String(id))}
 function renderAdverts(){
@@ -258,6 +272,7 @@ async function loadAdverts() {
       if (type === "vip video") {
         // Do not request or load VIP video URLs while the temporary switch is off.
         return VIP_VIDEO_ENABLED
+          && String(a.moderation_status || "").toLowerCase() === "approved"
           && String(a.video_status || "").toLowerCase() === "approved"
           && !!mediaUrl(a);
       }
@@ -282,11 +297,7 @@ async function loadAdverts() {
 
 $("sort-adverts").addEventListener("change", renderAdverts);
 
-$("menu-button").addEventListener("click", () => {
-  const open = $("mobile-nav").classList.toggle("open");
-  $("menu-button").setAttribute("aria-expanded", String(open));
-  $("menu-button").textContent = open ? "✕" : "☰";
-});
+
 
 let vipItems = [], vipIndex = 0, vipTimer = null, vipTick = null, vipMuted = true;
 
