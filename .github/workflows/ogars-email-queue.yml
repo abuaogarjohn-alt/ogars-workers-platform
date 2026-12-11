@@ -1,0 +1,24 @@
+name: OGARS Email Queue
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  process-email-queue:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Process OGARS email queue
+        env:
+          CRON_SECRET: ${{ secrets.OGARS_NOTIFICATION_CRON_SECRET }}
+        run: |
+          set -euo pipefail
+          response=$(curl --silent --show-error --fail-with-body \
+            --request POST \
+            --url "https://pawqsmcswoypuiihfbrr.supabase.co/functions/v1/ogars-notifications" \
+            --header "Content-Type: application/json" \
+            --header "apikey: sb_publishable_skeGOdL2kqtHNQwXJjmSSg_exGApfnb" \
+            --header "x-ogars-cron-secret: ${CRON_SECRET}" \
+            --data '{"action":"process_queue"}')
+          echo "$response"
