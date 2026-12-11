@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#542B9A">
-<title>Post a Property Advert | OGARS PLATFORM</title>
+<title>Post a Property Advert | OGARS MARKET</title>
 <style>
 :root{--purple:#512A91;--deep:#38166f;--lav:#f1eaff;--navy:#171638;--muted:#706b8c;--border:#e5dcf7;--page:#faf9fd}
 *{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--navy);font:16px/1.5 Arial,Helvetica,sans-serif}
@@ -51,7 +51,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
 <label for="title">Advert title *</label><input id="title" maxlength="100" placeholder="e.g. 3-bedroom house for rent at Achimota" required>
 <div class="grid" id="ghana-location-fields">
 <div><label for="region">Region in Ghana *</label><select id="region" required><option value="">Choose a region</option></select></div>
-<div><label for="town">Town / area *</label><select id="town" required disabled><option value="">Choose a region first</option></select></div>
+<div><label for="town">Town / area *</label><input id="town" type="text" list="town-options" placeholder="Choose a region first" autocomplete="off" required disabled><datalist id="town-options"></datalist></div>
 <div id="other-town-wrap" class="full hidden"><label for="other-town">Enter town / area *</label><input id="other-town" placeholder="Enter the town or area"></div>
 <div class="full"><label for="specific-location">Specific location / landmark <span class="optional">(optional)</span></label><input id="specific-location" placeholder="e.g. Near Achimota Mall, off the main road"></div>
 </div>
@@ -91,7 +91,7 @@ const regionTowns={
 "Bono East":["Techiman","Kintampo","Nkoranza","Atebubu","Yeji","Other town / area"],
 "Central":["Cape Coast","Kasoa","Winneba","Mankessim","Swedru","Elmina","Saltpond","Other town / area"],
 "Eastern":["Koforidua","Nsawam","Suhum","Nkawkaw","Mpraeso","Akim Oda","Aburi","Akwatia","Other town / area"],
-"Greater Accra":["Accra Central","Achimota","Lapaz","Adenta","Madina","Legon","East Legon","Dansoman","Osu","Cantonments","Spintex","Tema","Ashaiman","Nungua","Teshie","Kasoa","Weija","Ablekuma","Dome","Kwabenya","Amasaman","Ofankor","Pokuase","Dodowa","Prampram","Other town / area"],
+"Greater Accra":["Abelemkpe", "Ablekuma", "Abofu", "Abokobi", "Abossey Okai", "Accra Central", "Accra Metropolitan", "Achimota", "Adabraka", "Adenta", "Agbogba", "Agbogbloshie", "Airport Residential Area", "Akweteyman", "Alajo", "Amasaman", "Amrahia", "Anyaa", "Anyah", "Apenkwa", "Ashaiman", "Ashaiman Municipal", "Ashaley Botwe", "Ashomang Estate", "Asylum Down", "Avenor Area", "Awoshie", "Banana Inn", "Bubuashie", "Burma Camp", "Cantonments", "Circle", "Control", "Danfa", "Dansoman", "Darkuman", "Dodowa", "Dome", "Dworwulu", "Dzorwulu", "East Legon", "Ga East Municipal", "Ga South Municipal", "Ga West Municipal", "Gbawe", "Haatso", "James Town", "Kaneshie", "Kasoa", "Kokomlemle", "Korle Gonno", "Kotobabi", "Kwabenya", "Kwashieman", "Labadi", "Labone", "Lapaz", "Lartebiokorshie", "Ledzokuku-Krowor", "Legon", "Little Legon", "Madina", "Mamobi", "Mamprobi", "Mataheko", "McCarthy Hill", "Nii Boi Town", "Nima", "Ningo-Prampram", "North Industrial Area", "North Legon", "Nungua", "Odorkor", "Ofankor", "Okaishie", "Okponglo", "Old Ashomang", "Osu", "Oyarifa", "Oyibi", "Pokuase", "Prampram", "Ridge", "Roman Ridge", "Santa Maria", "Sege", "Sempe New Town", "South La", "South Shiashie", "Sowutuom", "Spintex", "SSNIT Flats", "Sukura", "Taifa-Burkina", "Tantra Hills", "Tema", "Tema Metropolitan", "Tesano", "Teshie", "Weija", "West Legon", "Whole Greater Accra", "Zoti Area", "Other town / area"],
 "North East":["Nalerigu","Walewale","Gambaga","Bunkpurugu","Other town / area"],
 "Northern":["Tamale","Yendi","Savelugu","Tolon","Bimbilla","Gushegu","Other town / area"],
 "Oti":["Dambai","Jasikan","Kadjebi","Nkwanta","Kpassa","Other town / area"],
@@ -102,7 +102,7 @@ const regionTowns={
 "Western":["Sekondi-Takoradi","Takoradi","Tarkwa","Axim","Bogoso","Prestea","Shama","Other town / area"],
 "Western North":["Sefwi Wiawso","Bibiani","Enchi","Juaboso","Dadieso","Other town / area"]
 };
-function fillSelect(select,items,placeholder){select.innerHTML="";const first=document.createElement("option");first.value="";first.textContent=placeholder;select.appendChild(first);items.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;select.appendChild(o);});}
+function fillSelect(select,items,placeholder){if(select.id==="town"){const list=document.getElementById("town-options");list.innerHTML="";items.forEach(v=>{const o=document.createElement("option");o.value=v;list.appendChild(o);});select.value="";select.placeholder=placeholder;return;}select.innerHTML="";const first=document.createElement("option");first.value="";first.textContent=placeholder;select.appendChild(first);items.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;select.appendChild(o);});}
 fillSelect(regionSelect,Object.keys(regionTowns),"Choose a region");
 regionSelect.addEventListener("change",()=>{fillSelect(townSelect,regionTowns[regionSelect.value]||[],"Choose a town / area");townSelect.disabled=!regionSelect.value;otherTownWrap.classList.add("hidden");otherTownInput.required=false;});
 townSelect.addEventListener("change",()=>{const other=townSelect.value==="Other town / area";otherTownWrap.classList.toggle("hidden",!other);otherTownInput.required=other;});
@@ -227,7 +227,7 @@ form.addEventListener("submit",async e=>{
   for(const file of selectedPhotos){const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"-");const path=user.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,9)+"-"+safe;const {error}=await client.storage.from("discover-photos").upload(path,file);if(error)throw new Error("Photo upload failed: "+error.message);const {data}=client.storage.from("discover-photos").getPublicUrl(path);if(data?.publicUrl)photoUrls.push(data.publicUrl);}
   const listing={user_id:user.id,title,listing_type:"Property",location:location||null,description:description||null,phone:phone||null,whatsapp:whatsapp||null,website:website||null,event_date:null,event_time:null,photo_urls:photoUrls.length?photoUrls.join(","):null,featured:false,available:true};
   const {error:insertError}=await client.from("discover_listings").insert([listing]);if(insertError)throw new Error("Advert could not be saved: "+insertError.message);
-  form.reset();selectedPhotos=[];preview.innerHTML="";photoCount.textContent="No photos selected yet.";townSelect.disabled=true;fillSelect(townSelect,[],"Choose a region first");otherTownWrap.classList.add("hidden");otherTownInput.required=false;dynamic.innerHTML="";say("Your property advert has been published successfully!","success");window.scrollTo({top:0,behavior:"smooth"});
+  form.reset();selectedPhotos=[];preview.innerHTML="";photoCount.textContent="No photos selected yet.";townSelect.disabled=true;townSelect.value="";fillSelect(townSelect,[],"Choose a region first");otherTownWrap.classList.add("hidden");otherTownInput.required=false;dynamic.innerHTML="";say("Your property advert has been published successfully!","success");window.scrollTo({top:0,behavior:"smooth"});
  }catch(err){console.error("OGARS property advert error:",err);say("Unable to publish your advert. "+(err.message||"Please try again."),"error");}
  finally{submit.disabled=false;submit.textContent="Publish advert";}
 });
