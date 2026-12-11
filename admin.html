@@ -126,6 +126,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
   <button class="tab" data-tab="moderation">🛡️ Review Queue</button>
   <button class="tab" data-tab="sellers">🛡️ Verify Sellers</button>
   <button class="tab" data-tab="trending">🔥 Trending</button>
+  <button class="tab" data-tab="promotions">💎 Promotions</button>
   <button class="tab" data-tab="vip">🎬 VIP Videos</button>
   <button class="tab" data-tab="staff">👥 Staff</button>
   <button class="tab" data-tab="payments">💳 Payments</button>
@@ -218,6 +219,16 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
    <span class="page-info" id="trending-page-info">Page 1</span>
    <button class="btn secondary" id="trending-next">Next →</button>
   </div>
+ </section>
+
+ <section class="panel section" id="panel-promotions">
+  <div class="section-head">
+   <div><h2>Promotion Placement Management</h2><p class="small">Review paid promotion requests separately from advert moderation. Payment does not publish a promotion until you approve its placement here.</p></div>
+   <button class="btn secondary" id="refresh-promotions">Refresh</button>
+  </div>
+  <div class="notice">Approve only after the advert itself is approved, available and not expired, and the linked payment is verified. Choose where the promotion should appear: its category page, Explore, or both. The promotion period starts when you approve it.</div>
+  <div class="filter-grid"><select class="filter" id="promotion-status-filter"><option value="pending_review">Awaiting placement approval</option><option value="active">Active promotions</option><option value="rejected">Rejected requests</option><option value="all">All requests</option></select></div>
+  <div id="promotion-list" class="loading">Open this tab to load promotion requests.</div>
  </section>
 
  <section class="panel section" id="panel-vip">
@@ -491,6 +502,7 @@ function tab(name){
  if(name==="moderation")loadModerationQueue();
  if(name==="sellers")loadSellers();
  if(name==="trending")loadTrending();
+ if(name==="promotions")loadPromotions();
  if(name==="staff"){loadStaff();loadStaffActivity();}
   if(name==="trust")loadTrustComplaints();
  if(name==="payments")loadMomoPayments();
@@ -800,6 +812,70 @@ async function loadTrending(){
   $("trending-prev").disabled=trendingPage===0;$("trending-next").disabled=trendingPage>=pages-1;
  }catch(e){list.innerHTML='<div class="empty">Could not load featured adverts: '+safe(e.message)+'</div>';showError("Trending search failed: "+e.message)}
 }
+
+/* PROMOTION PLACEMENT MANAGEMENT — admin-only RPCs */
+let promotionRows=[];
+function promotionStatusLabel(status,endsAt){
+ if(status==="active"&&endsAt&&new Date(endsAt).getTime()<=Date.now())return "Expired (time elapsed)";
+ return ({pending_review:"Awaiting placement approval",active:"Active",rejected:"Rejected",paused:"Paused"})[status]||status||"Unknown";
+}
+function promotionScopeLabel(scope){return ({category:"Category page only",explore:"Explore page only",both:"Category page + Explore"})[scope]||scope||"Not assigned";}
+async function loadPromotions(){
+ const list=$("promotion-list");if(!list)return;
+ list.innerHTML='<div class="loading">Loading promotion requests...</div>';
+ try{
+  const {data,error}=await db.rpc("ogars_admin_list_advert_promotions");if(error)throw error;
+  promotionRows=data||[];
+  const ids=[...new Set(promotionRows.map(r=>Number(r.listing_id)).filter(n=>Number.isSafeInteger(n)&&n>0))];
+  let advertMap=new Map();
+  if(ids.length){
+   const {data:adverts,error:advertError}=await db.from("discover_listings").select("id,user_id,title,listing_type,location,moderation_status,available,expires_at").in("id",ids);
+   if(advertError)throw advertError;advertMap=new Map((adverts||[]).map(a=>[String(a.id),a]));
+  }
+  const filter=$("promotion-status-filter").value;
+  const rows=promotionRows.filter(r=>filter==="all"||r.status===filter);
+  if(!rows.length){list.innerHTML='<div class="empty">No promotion requests in this filter.</div>';return;}
+  list.innerHTML=rows.map(r=>{
+   const advert=advertMap.get(String(r.listing_id));
+   const expired=r.status==="active"&&r.ends_at&&new Date(r.ends_at).getTime()<=Date.now();
+   const canApprove=r.status==="pending_review";
+   const scope=["category","explore","both"].includes(r.display_scope)?r.display_scope:"both";
+   const advertExpired=advert?.expires_at&&new Date(advert.expires_at).getTime()<=Date.now();
+   const advertState=advert?`${advert.moderation_status||"moderation status unknown"} · ${advert.available===false?"unavailable":"available"}${advertExpired?" · advert expired":""}`:"Advert record not found";
+   return `<article class="item">
+    <h3>${safe(advert?.title||"Promotion request")}</h3>
+    <div class="meta">Category: ${safe(advert?.listing_type||r.listing_category||"Not recorded")} · Location: ${safe(advert?.location||"Not available")}</div>
+    <div class="meta">Advert ID: ${safe(r.listing_id||"Not linked")} · Promotion ID: ${safe(r.id)}</div>
+    <div class="meta">Seller ID: ${safe(r.user_id||advert?.user_id||"Not available")}</div>
+    <div class="meta">Package: ${safe(r.promotion_type||"Promotion")} · Duration: ${safe(r.duration_type||"Not specified")} · Amount: ${safe(r.currency||"GHS")} ${Number(r.amount||0).toFixed(2)}</div>
+    <div class="meta">Advert eligibility: ${safe(advertState)}</div>
+    <div class="meta">Requested: ${safe(formatDate(r.created_at))} · Starts: ${safe(formatDate(r.starts_at))} · Ends: ${safe(formatDate(r.ends_at))}</div>
+    <div class="meta">Placement: ${safe(promotionScopeLabel(r.display_scope))}</div>
+    ${r.admin_notes?`<div class="meta">Admin notes: ${safe(r.admin_notes)}</div>`:""}
+    <span class="status ${r.status==="active"&&!expired?"good":r.status==="rejected"||expired?"off":""}">${safe(promotionStatusLabel(r.status,r.ends_at))}</span>
+    ${canApprove?`<div style="margin-top:12px"><label class="small" for="promotion-scope-${safe(r.id)}">Where should this promotion appear?</label><select class="filter" id="promotion-scope-${safe(r.id)}"><option value="category" ${scope==="category"?"selected":""}>Category page only</option><option value="explore" ${scope==="explore"?"selected":""}>Explore page only</option><option value="both" ${scope==="both"?"selected":""}>Both category page and Explore</option></select><div class="actions"><button class="btn" onclick="reviewPromotion('${safe(r.id)}','approved')">Approve &amp; Activate</button><button class="btn danger" onclick="reviewPromotion('${safe(r.id)}','rejected')">Reject request</button></div></div>`:""}
+   </article>`;
+  }).join("");
+ }catch(e){list.innerHTML='<div class="empty">Could not load promotions: '+safe(e.message)+'</div>';showError("Promotion management error: "+e.message);}
+}
+async function reviewPromotion(id,decision){
+ const request=promotionRows.find(r=>String(r.id)===String(id));
+ if(!request){showError("This promotion request is no longer in the loaded list. Refresh and try again.");return;}
+ const approved=decision==="approved";
+ const scope=approved?$("promotion-scope-"+id)?.value:null;
+ if(approved&&!['category','explore','both'].includes(scope)){showError("Choose a valid promotion placement.");return;}
+ const notes=prompt(approved?"Optional administrator note:":"Enter the reason for rejecting this promotion request:");
+ if(notes===null)return;if(!approved&&!notes.trim()){alert("Please provide a rejection reason.");return;}
+ if(!confirm(approved?"Confirm activation? The paid promotion will become eligible for its selected placement, and its duration starts now.":"Confirm rejection of this promotion request?"))return;
+ try{
+  const {error}=await db.rpc("ogars_admin_review_advert_promotion",{p_promotion_id:id,p_decision:decision,p_display_scope:scope,p_admin_notes:notes.trim()||null});
+  if(error)throw error;
+  alert(approved?"Promotion approved and activated. Its placement and expiry are now set.":"Promotion request rejected.");
+  await loadPromotions();
+ }catch(e){showError("Could not "+(approved?"activate":"reject")+" promotion: "+e.message);}
+}
+$("promotion-status-filter").addEventListener("change",loadPromotions);
+$("refresh-promotions").addEventListener("click",loadPromotions);
 
 /* STAFF MANAGEMENT */
 const ROLE_NAMES={
