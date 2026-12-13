@@ -114,30 +114,15 @@ h1{font-size:21px}
 <div class="grid">
 <div class="field">
 <label for="region">Region *</label>
-<select id="region" required>
-<option value="">Select region</option>
-<option>Greater Accra</option>
-<option>Ashanti</option>
-<option>Central</option>
-<option>Eastern</option>
-<option>Western</option>
-<option>Western North</option>
-<option>Volta</option>
-<option>Oti</option>
-<option>Northern</option>
-<option>Savannah</option>
-<option>North East</option>
-<option>Upper East</option>
-<option>Upper West</option>
-<option>Bono</option>
-<option>Bono East</option>
-<option>Ahafo</option>
-</select>
+<select id="region" required><option value="">Choose a region</option></select>
 </div>
-
 <div class="field">
 <label for="town">Town / Area *</label>
-<input id="town" required maxlength="100" placeholder="e.g. Lapaz, Accra">
+<select id="town" required disabled><option value="">Choose a region first</option></select>
+</div>
+<div class="field" id="other-town-wrap" style="display:none;grid-column:1/-1">
+<label for="other-town">Enter town / area *</label>
+<input id="other-town" maxlength="100" placeholder="Enter town or area">
 </div>
 </div>
 
@@ -198,6 +183,88 @@ const button=$("submitButton");
 const photoInput=$("photos");
 const photoCount=$("photo-count");
 const preview=$("preview-grid");
+const regionSelect=$("region");
+const townSelect=$("town");
+const otherTownWrap=$("other-town-wrap");
+const otherTownInput=$("other-town");
+
+const regionTowns={
+"Ahafo":["Goaso","Kenyasi","Bechem","Hwidiem","Duayaw Nkwanta","Other town / area"],
+"Ashanti":["Kumasi","Obuasi","Ejisu","Mampong","Konongo","Bekwai","Offinso","Ejura","Asante Mampong","Nkawie","Other town / area"],
+"Bono":["Sunyani","Berekum","Dormaa Ahenkro","Wenchi","Sampa","Drobo","Other town / area"],
+"Bono East":["Techiman","Kintampo","Nkoranza","Atebubu","Yeji","Other town / area"],
+"Central":["Cape Coast","Kasoa","Winneba","Mankessim","Swedru","Elmina","Saltpond","Agona Nsaba","Other town / area"],
+"Eastern":["Koforidua","Nsawam","Suhum","Nkawkaw","Mpraeso","Akim Oda","Akim Swedru","Aburi","Akwatia","Other town / area"],
+"Greater Accra":["Whole Greater Accra","Adenta","Adabraka","Accra Metropolitan","Tema Metropolitan","Achimota","Kokomlemle","Amrahia","Lapaz","Spintex","Madina","Dansoman","Circle","Kasoa","Pokuase","Airport Residential Area","Weija","Alajo","Darkuman","Ablekuma","Ga South Municipal","Kwashieman","Haatso","North Legon","Santa Maria","Roman Ridge","Dodowa","Nima","Apenkwa","Chorkor","SSNIT Flats","Sukura","Sempe New Town","Zoti Area","Osu","Lartebiokorshie","South Shiashie","South La","Anyaa","Abokobi","Teshie","Oyibi","Okponglo","Akweteyman","Dome","Ga West Municipal","Ga East Municipal","Abossey Okai","East Legon","Kaneshie","Accra New Town","Oyarifa","North Industrial Area","Awoshie","Ashaiman Municipal","Sowutuom","Adjiringanor","Asylum Down","Burma Camp","Ridge","Bubuashie","McCarthy Hill","Agbogbloshie","Ledzokuku-Krowor","Mamobi","Banana Inn","Nii Boi Town","Old Ashomang","Abofu","Dzorwulu","Odorkor","Cantonments","Ablemkpe","Mamprobi","Labadi","Kotobabi","Taifa-Burkina","Ofankor","Ashaley Botwe","Nungua","Labone","Tesano","Gbawe","Ashomang Estate","Korle Gonno","Mataheko","West Legon","Agbogba","Tantra Hills","Dworwulu","Ningo-Prampram","Okaishie","Avenor Area","James Town","Little Legon","Danfa","Sege","Other town / area"],
+"North East":["Nalerigu","Walewale","Gambaga","Bunkpurugu","Other town / area"],
+"Northern":["Tamale","Yendi","Savelugu","Tolon","Bimbilla","Gushegu","Other town / area"],
+"Oti":["Dambai","Jasikan","Kadjebi","Nkwanta","Kpassa","Other town / area"],
+"Savannah":["Damongo","Bole","Salaga","Sawla","Buipe","Other town / area"],
+"Upper East":["Bolgatanga","Bawku","Navrongo","Zebilla","Paga","Bongo","Other town / area"],
+"Upper West":["Wa","Lawra","Tumu","Jirapa","Nandom","Other town / area"],
+"Volta":["Ho","Hohoe","Keta","Aflao","Anloga","Kpando","Sogakope","Denu","Other town / area"],
+"Western":["Sekondi-Takoradi","Takoradi","Tarkwa","Axim","Bogoso","Prestea","Shama","Other town / area"],
+"Western North":["Sefwi Wiawso","Bibiani","Enchi","Juaboso","Dadieso","Other town / area"]
+};
+const carMakes=[
+"Toyota","Mercedes-Benz","Nissan","Honda","Hyundai","Kia","Volkswagen","BMW","Lexus","Mitsubishi","Mazda","Ford","Chevrolet","Jeep","Land Rover","Range Rover","Audi","Volvo","Subaru","Suzuki","Isuzu","Peugeot","Renault","Skoda","Opel","Chrysler","Dodge","Porsche","Jaguar","Infiniti","Acura","GMC","Cadillac","Tesla","BYD","Changan","Geely","Great Wall","Haval","JAC","MG","Mini","Fiat","Citroen","SsangYong","Tata","Mahindra","Proton","Daewoo","Rover","Smart","Ferrari","Lamborghini","Maserati","Bentley","Rolls-Royce","Aston Martin","Lifan","Foton","Dongfeng","FAW","King Long","Yutong","Hino","MAN","DAF","Scania","Volvo Trucks","Mercedes-Benz Trucks","Sinotruk / HOWO","Shacman","Ashok Leyland","Bajaj","TVS","Yamaha","Honda Motorcycles","Suzuki Motorcycles","Kawasaki","KTM","Royal Enfield","Piaggio","Kymco","SYM","Other make"];
+const carModels={
+"Toyota":["Corolla","Vitz","Yaris","Camry","RAV4","Highlander","Land Cruiser","Prado","Hilux","Hiace","Avensis","Auris","C-HR","Fortuner","Rush","Raize","Yaris Cross","Avalon","4Runner","Tacoma","Tundra","Sienna","Prius","Verso","Probox","TownAce","Coaster","Dyna","Other model"],
+"Mercedes-Benz":["A-Class","B-Class","C-Class","E-Class","S-Class","CLA","CLS","GLA","GLB","GLC","GLE","GLS","G-Class","ML-Class","GLK","V-Class","Sprinter","Actros","Atego","Other model"],
+"Nissan":["Almera","Sunny","Sentra","Altima","Maxima","Note","March / Micra","Juke","Qashqai","X-Trail","Pathfinder","Patrol","Navara","Rogue","Murano","Tiida","Teana","Urvan","Hardbody","Other model"],
+"Honda":["Civic","Accord","Fit / Jazz","CR-V","HR-V","Pilot","Odyssey","City","Stream","BR-V","Ridgeline","Other model"],
+"Hyundai":["Accent","Elantra","Sonata","Tucson","Santa Fe","Kona","Creta","i10","i20","i30","Palisade","Starex / H-1","Porter","Other model"],
+"Kia":["Picanto","Rio","Cerato / Forte","Optima / K5","Sportage","Sorento","Seltos","Soul","Carnival","K2700 / K3000","Other model"],
+"Volkswagen":["Golf","Polo","Passat","Jetta","Tiguan","Touareg","Transporter","Amarok","Caddy","Other model"],
+"BMW":["1 Series","2 Series","3 Series","4 Series","5 Series","6 Series","7 Series","8 Series","X1","X2","X3","X4","X5","X6","X7","Z4","Other model"],
+"Lexus":["IS","ES","GS","LS","NX","RX","GX","LX","UX","CT","Other model"],
+"Mitsubishi":["Lancer","Outlander","Pajero","L200","ASX","Eclipse Cross","Canter","Rosa","Other model"],
+"Mazda":["Mazda2","Mazda3","Mazda6","CX-3","CX-30","CX-5","CX-9","BT-50","Bongo","Other model"],
+"Ford":["Fiesta","Focus","Fusion","Escape","Explorer","Edge","Everest","Ranger","F-150","Transit","Mustang","Other model"],
+"Chevrolet":["Spark","Cruze","Malibu","Equinox","Captiva","Trailblazer","Tahoe","Camaro","Colorado","Other model"],
+"Jeep":["Wrangler","Grand Cherokee","Cherokee","Compass","Renegade","Gladiator","Other model"],
+"Land Rover":["Defender","Discovery","Discovery Sport","Range Rover Evoque","Range Rover Sport","Range Rover Velar","Other model"],
+"Range Rover":["Evoque","Sport","Velar","Vogue","Autobiography","Other model"],
+"Audi":["A1","A3","A4","A5","A6","A7","A8","Q2","Q3","Q5","Q7","Q8","Other model"],
+"Volvo":["S40","S60","S90","V40","V60","XC40","XC60","XC90","Other model"],
+"Subaru":["Impreza","Legacy","Forester","Outback","XV / Crosstrek","WRX","Other model"],
+"Suzuki":["Swift","Alto","Vitara","Grand Vitara","Jimny","Ertiga","S-Presso","Carry","Other model"],
+"Isuzu":["D-Max","MU-X","Trooper","N-Series","F-Series","Other model"],
+"Peugeot":["206","207","208","301","307","308","405","406","508","2008","3008","5008","Partner","Other model"],
+"Renault":["Clio","Logan","Duster","Kwid","Captur","Kangoo","Other model"],
+"Skoda":["Fabia","Octavia","Superb","Kodiaq","Karoq","Other model"],
+"Opel":["Astra","Corsa","Insignia","Mokka","Zafira","Other model"],
+"Chrysler":["300","Pacifica","Voyager","Other model"],"Dodge":["Charger","Challenger","Durango","Journey","Ram","Other model"],
+"Porsche":["Cayenne","Macan","Panamera","911","Taycan","Other model"],"Jaguar":["XE","XF","XJ","F-Pace","E-Pace","Other model"],
+"Infiniti":["Q50","QX50","QX60","QX80","Other model"],"Acura":["TLX","MDX","RDX","Other model"],
+"GMC":["Terrain","Acadia","Yukon","Sierra","Other model"],"Cadillac":["CTS","XT4","XT5","Escalade","Other model"],
+"Tesla":["Model 3","Model S","Model X","Model Y","Cybertruck","Other model"],"BYD":["Atto 3","Dolphin","Seal","Song Plus","Seagull","Other model"],
+"Changan":["CS35","CS55","CS75","Alsvin","Hunter","Other model"],"Geely":["Coolray","Emgrand","Azkarra","Monjaro","Other model"],
+"Great Wall":["Wingle","Poer","Other model"],"Haval":["H2","H6","Jolion","H9","Other model"],"JAC":["S2","S3","S5","T6","N-Series","Other model"],
+"MG":["MG3","MG5","ZS","HS","RX5","Other model"],"Mini":["Cooper","Countryman","Clubman","Other model"],"Fiat":["500","Panda","Tipo","Ducato","Other model"],"Citroen":["C3","C4","C5 Aircross","Berlingo","Other model"],
+"SsangYong":["Rexton","Korando","Tivoli","Musso","Other model"],"Tata":["Nexon","Safari","Indica","Ace","Other model"],"Mahindra":["Scorpio","XUV500","Thar","Bolero","Other model"],"Proton":["Saga","Persona","X50","X70","Other model"],"Daewoo":["Matiz","Lanos","Nubira","Other model"],"Rover":["25","45","75","Other model"],"Smart":["Fortwo","Forfour","Other model"],"Ferrari":["488","F8 Tributo","Roma","Portofino","Other model"],"Lamborghini":["Urus","Huracan","Aventador","Other model"],"Maserati":["Ghibli","Levante","Quattroporte","Other model"],"Bentley":["Bentayga","Continental GT","Flying Spur","Other model"],"Rolls-Royce":["Cullinan","Ghost","Phantom","Wraith","Other model"],"Aston Martin":["DB11","DBX","Vantage","Other model"],"Lifan":["X60","820","Other model"],"Foton":["Tunland","Aumark","Auman","Other model"],"Dongfeng":["Rich","Captain","Other model"],"FAW":["Tiger V","Jiefang","Other model"],"King Long":["Bus","Minibus","Other model"],"Yutong":["Coach bus","City bus","Other model"],"Hino":["300 Series","500 Series","700 Series","Other model"],"MAN":["TGS","TGX","TGM","Other model"],"DAF":["XF","CF","LF","Other model"],"Scania":["P-Series","G-Series","R-Series","Other model"],"Volvo Trucks":["FH","FM","FMX","FE","Other model"],"Mercedes-Benz Trucks":["Actros","Arocs","Atego","Other model"],"Sinotruk / HOWO":["HOWO 371","HOWO TX","HOWO dump truck","Other model"],"Shacman":["F3000","X3000","Other model"],"Ashok Leyland":["Dost","Partner","Viking bus","Other model"],
+"Bajaj":["Boxer","Pulsar","Discover","RE tricycle","Other model"],"TVS":["HLX","Apache","Star","King tricycle","Other model"],"Yamaha":["YBR","FZ","MT-15","NMAX","Other model"],"Honda Motorcycles":["Ace / CG","CB125","CBR","PCX","Other model"],"Suzuki Motorcycles":["AX100","GN125","Gixxer","Other model"],"Kawasaki":["Ninja","KLX","Versys","Other model"],"KTM":["Duke 125","Duke 200","Duke 390","Other model"],"Royal Enfield":["Classic 350","Bullet","Himalayan","Other model"],"Piaggio":["Vespa","Ape","Other model"],"Kymco":["Agility","Like","Other model"],"SYM":["Jet","Symphony","Other model"]
+};
+function fillSelect(select,items,placeholder){
+ select.innerHTML="";
+ const first=document.createElement("option");
+ first.value="";first.textContent=placeholder;select.appendChild(first);
+ items.forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=value;select.appendChild(option);});
+}
+fillSelect(regionSelect,Object.keys(regionTowns),"Choose a region");
+regionSelect.addEventListener("change",()=>{
+ fillSelect(townSelect,regionTowns[regionSelect.value]||[],"Choose a town / area");
+ townSelect.disabled=!regionSelect.value;
+ otherTownWrap.style.display="none";
+ otherTownInput.required=false;
+ otherTownInput.value="";
+});
+townSelect.addEventListener("change",()=>{
+ const isOther=townSelect.value==="Other town / area";
+ otherTownWrap.style.display=isOther?"block":"none";
+ otherTownInput.required=isOther;
+ if(!isOther)otherTownInput.value="";
+});
 
 let selectedPhotos=[];
 let publishing=false;
@@ -462,7 +529,7 @@ form.addEventListener("submit",async event=>{
   const name=$("businessName").value.trim();
   const category=$("businessCategory").value;
   const region=$("region").value;
-  const town=$("town").value.trim();
+  const town=townSelect.value==="Other town / area"?otherTownInput.value.trim():townSelect.value;
   const description=$("description").value.trim();
   const phone=$("phone").value.trim();
   const whatsapp=$("whatsapp").value.trim();
