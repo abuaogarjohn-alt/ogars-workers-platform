@@ -82,7 +82,7 @@ video{width:100%;max-height:420px;background:#111;border-radius:12px;margin:12px
   <section id="review-panel" class="hidden">
     <div class="panel">
       <h2>Pending VIP videos</h2>
-      <p class="muted">Preview each submission before approving or rejecting it.</p>
+      <p class="muted">Preview each submission before approving or rejecting its content. Content approval alone does not activate a billboard placement; a verified payment and separate campaign approval are still required.</p>
       <button id="refresh" class="reject">Refresh submissions</button>
     </div>
     <div id="videos"></div>
@@ -219,7 +219,7 @@ async function reviewItem(id, decision, card) {
   if (busy) return;
   const confirmed = confirm(
     decision === "approved"
-      ? "Approve this VIP video for publication?"
+      ? "Approve this VIP video content? It will still require a verified billboard payment and campaign approval before homepage display."
       : "Reject this VIP video?"
   );
   if (!confirmed) return;
@@ -236,7 +236,7 @@ async function reviewItem(id, decision, card) {
     });
 
     if (error) throw error;
-    status("Video review completed: " + data + ".");
+    status("Video content review completed: " + data + ". If approved, the customer must still complete billboard payment and campaign approval before homepage display.");
     await loadPending();
   } catch (error) {
     status("Review failed: " + error.message);
