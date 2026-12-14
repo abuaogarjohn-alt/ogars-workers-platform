@@ -15,13 +15,13 @@
 
     body {
       font-family: Arial, Helvetica, sans-serif;
-      background: #f4f7f5;
-      color: #1f2937;
+      background: #f7f5fc;
+      color: #282342;
       line-height: 1.5;
     }
 
     header {
-      background: linear-gradient(135deg, #006b00, #008f00);
+      background: linear-gradient(110deg, #7655d9, #5634b0);
       color: white;
       padding: 22px 18px 28px;
       text-align: center;
@@ -54,7 +54,7 @@
     .back {
       display: inline-block;
       margin-bottom: 14px;
-      color: #008000;
+      color: #6343bc;
       text-decoration: none;
       font-size: 14px;
       font-weight: bold;
@@ -69,9 +69,9 @@
     }
 
     .notice {
-      background: #eef8ee;
-      border: 1px solid #cde7cd;
-      color: #176617;
+      background: #f2edff;
+      border: 1px solid #ded2ff;
+      color: #5634b0;
       border-radius: 10px;
       padding: 12px;
       font-size: 13px;
@@ -106,8 +106,8 @@
     input:focus,
     select:focus,
     textarea:focus {
-      border-color: #008000;
-      box-shadow: 0 0 0 3px rgba(0,128,0,0.08);
+      border-color: #6343bc;
+      box-shadow: 0 0 0 3px rgba(118,85,217,0.12);
     }
 
     textarea {
@@ -134,8 +134,8 @@
       height: 105px;
       border-radius: 9px;
       overflow: hidden;
-      background: #edf4ed;
-      border: 1px solid #ddd;
+      background: #f0eaff;
+      border: 1px solid #e4dcf5;
     }
 
     .photo-item img {
@@ -168,7 +168,7 @@
       position: absolute;
       left: 5px;
       bottom: 5px;
-      background: rgba(0,128,0,0.9);
+      background: rgba(86,52,176,0.92);
       color: white;
       padding: 3px 7px;
       border-radius: 5px;
@@ -183,8 +183,8 @@
     }
 
     .photo-upload-box {
-      border: 2px dashed #9bc99b;
-      background: #f7fbf7;
+      border: 2px dashed #b9a4ef;
+      background: #faf8ff;
       border-radius: 11px;
       padding: 16px;
       text-align: center;
@@ -193,7 +193,7 @@
 
     .photo-upload-box strong {
       display: block;
-      color: #176617;
+      color: #5634b0;
       font-size: 14px;
       margin-bottom: 5px;
     }
@@ -215,7 +215,7 @@
     }
 
     .upload-status {
-      color: #176617;
+      color: #5634b0;
       font-size: 12px;
       margin-top: 8px;
       display: none;
@@ -226,7 +226,7 @@
       border: none;
       border-radius: 10px;
       padding: 14px;
-      background: #008000;
+      background: #7655d9;
       color: white;
       font-size: 15px;
       font-weight: bold;
@@ -235,7 +235,7 @@
     }
 
     .save-button:hover {
-      background: #006b00;
+      background: #5634b0;
     }
 
     .save-button:disabled {
@@ -250,9 +250,9 @@
       text-decoration: none;
       border-radius: 10px;
       padding: 13px;
-      background: #f1f3f2;
-      color: #444;
-      border: 1px solid #ddd;
+      background: #f0eaff;
+      color: #5634b0;
+      border: 1px solid #e4dcf5;
       font-size: 14px;
       font-weight: bold;
       margin-top: 10px;
@@ -1420,23 +1420,19 @@ async function saveChanges(
       : "💾 Saving Advert...";
 
 
+  // Return the row so a silent zero-row / policy-blocked update cannot
+  // be reported to the customer as a successful review submission.
   const result =
     await supabaseClient
       .from("discover_listings")
-      .update(
-        updatedData
-      )
-      .eq(
-        "id",
-        listingId
-      )
-      .eq(
-        "user_id",
-        user.id
-      );
+      .update(updatedData)
+      .eq("id", listingId)
+      .eq("user_id", user.id)
+      .select("id,moderation_status")
+      .maybeSingle();
 
 
-  if (result.error) {
+  if (result.error || !result.data) {
 
     console.error(
       "Update error:",
@@ -1453,9 +1449,16 @@ async function saveChanges(
 
     alert(
       "Unable to save changes.\n\n" +
-      result.error.message
+      result.error?.message || "No advert row was updated. Check the advert ownership and database update permissions."
     );
 
+    return;
+  }
+
+  if (contentChanged && result.data.moderation_status !== "pending_review") {
+    saveButton.disabled = false;
+    saveButton.textContent = "💾 Save Changes";
+    alert("Your advert details may have been saved, but the database did not confirm Pending Review status. The advert has not been confirmed as submitted for admin review. Please contact OGARS support before making another edit.");
     return;
   }
 
