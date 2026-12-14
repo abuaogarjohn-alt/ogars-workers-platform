@@ -173,7 +173,7 @@ body{background:linear-gradient(180deg,#f0edff 0,#fff 300px,#f8f7ff 100%);color:
   <div class="vip-panel-heading"><div class="vip-title"><span class="vip-icon">▶</span><div><h2>VIP Deals</h2><p>Electronic billboard · Featured customer adverts</p></div></div><a href="explore.html" class="vip-explore">Explore adverts →</a></div>
   <div class="vip-stage" id="vip-stage"><div id="vip-empty" aria-hidden="true"></div></div>
   <div class="vip-progress"><span id="vip-progress-fill"></span></div>
-  <div class="vip-screen-footer"><span id="vip-caption">No approved VIP adverts yet</span><span class="vip-controls"><button type="button" id="vip-mute" aria-label="Turn video sound on or off">Sound off</button> <button type="button" id="vip-prev" aria-label="Previous VIP advert">‹</button> <button type="button" id="vip-next" aria-label="Next VIP advert">›</button></span></div>
+  <div class="vip-screen-footer"><span id="vip-caption">No active paid VIP billboard campaigns yet</span><span class="vip-controls"><button type="button" id="vip-mute" aria-label="Turn video sound on or off">Sound off</button> <button type="button" id="vip-prev" aria-label="Previous VIP advert">‹</button> <button type="button" id="vip-next" aria-label="Next VIP advert">›</button></span></div>
  </section>
 
  <section class="section" id="categories"><div class="section-head"><div><h2>Browse Top Categories</h2><p>Find the right category and explore opportunities.</p></div><a class="view-link" href="explore.html">All Adverts →</a></div>
@@ -252,59 +252,32 @@ function renderAdverts(){
 }
 
 async function loadAdverts() {
-  $("adverts-status").textContent = "Loading latest adverts…";
+  $("adverts-status").textContent = "Loading paid Trending Ads…";
   $("adverts-status").classList.add("loading");
-
   try {
-    const url = SUPABASE_URL + "/rest/v1/" + TABLE +
-      "?select=*&order=created_at.desc&limit=300";
-
-    const r = await fetch(url, {
-      headers: {
-        "apikey": SUPABASE_KEY,
-        "Authorization": "Bearer " + SUPABASE_KEY
-      }
-    });
-
-    if (!r.ok) throw new Error("Supabase returned " + r.status);
-
-    const rows = await r.json();
-    if (!Array.isArray(rows)) throw new Error("Unexpected response");
-
-    const activeRows = rows.filter(active);
-
-    // Keep VIP Video adverts out of Trending Ads.
-    adverts = activeRows.filter(a =>
-      String(a.listing_type || "").toLowerCase() !== "vip video"
-    );
-
+    const [trendingResponse, vipResponse] = await Promise.all([
+      fetch(SUPABASE_URL + "/rest/v1/rpc/ogars_public_trending_ads", {
+        method: "POST", headers: {"Content-Type":"application/json", "apikey":SUPABASE_KEY, "Authorization":"Bearer "+SUPABASE_KEY}, body: "{}"
+      }),
+      fetch(SUPABASE_URL + "/rest/v1/rpc/ogars_public_vip_billboard", {
+        method: "POST", headers: {"Content-Type":"application/json", "apikey":SUPABASE_KEY, "Authorization":"Bearer "+SUPABASE_KEY}, body: "{}"
+      })
+    ]);
+    if (!trendingResponse.ok) throw new Error("Paid Trending Ads feed returned " + trendingResponse.status + ". Run the premium placement SQL migration first.");
+    if (!vipResponse.ok) throw new Error("VIP billboard feed returned " + vipResponse.status + ". Run the premium placement SQL migration first.");
+    const [trendingRows, vipRows] = await Promise.all([trendingResponse.json(), vipResponse.json()]);
+    adverts = Array.isArray(trendingRows) ? trendingRows : [];
     renderAdverts();
-
-    // Show only approved VIP videos, while retaining other eligible VIP adverts.
-    vipItems = activeRows.filter(a => {
-      const type = String(a.listing_type || "").toLowerCase();
-
-      if (type === "vip video") {
-        // Do not request or load VIP video URLs while the temporary switch is off.
-        return VIP_VIDEO_ENABLED
-          && String(a.moderation_status || "").toLowerCase() === "approved"
-          && String(a.video_status || "").toLowerCase() === "approved"
-          && !!mediaUrl(a);
-      }
-
-      // While testing, keep image-based VIP adverts but skip video-based adverts.
-      return vipEligible(a) && !!(imageOf(a) || (VIP_VIDEO_ENABLED && mediaUrl(a)));
-    });
-
+    // Only the paid, active billboard RPC can populate this array.
+    vipItems = Array.isArray(vipRows) ? vipRows : [];
     vipIndex = 0;
     showVip();
-
   } catch (e) {
-    console.error("OGARS advert feed:", e);
-    $("adverts-status").textContent =
-      "We couldn't load adverts right now. Please try All Adverts.";
+    console.error("OGARS premium placement feeds:", e);
+    $("adverts-status").textContent = "Premium adverts are temporarily unavailable. Please try again shortly.";
     $("adverts-grid").innerHTML = "";
-
+    vipItems = [];
+    showVip();
   } finally {
     $("adverts-status").classList.remove("loading");
   }
@@ -349,23 +322,6 @@ function mediaUrl(a) {
     path.split("/").map(encodeURIComponent).join("/");
 }
 
-function vipEligible(a) {
-  const yes = [
-    a.is_vip, a.vip, a.is_featured, a.featured,
-    a.vip_advert, a.is_promoted
-  ].some(v =>
-    v === true ||
-    String(v).toLowerCase() === "true" ||
-    String(v).toLowerCase() === "vip"
-  );
-
-  const tag = String(val(a, [
-    "promotion_type", "advert_type", "listing_badge", "badge", "plan"
-  ], "")).toLowerCase();
-
-  return yes || tag.includes("vip") || tag.includes("featured");
-}
-
 async function showVip() {
   const stage = $("vip-stage");
   const cap = $("vip-caption");
@@ -380,7 +336,7 @@ async function showVip() {
 
   if (!vipItems.length) {
     if (empty) empty.style.display = "none";
-    cap.textContent = "No approved VIP adverts yet";
+    cap.textContent = "No active paid VIP billboard campaigns yet";
     $("vip-progress-fill").style.width = "0%";
     return;
   }
