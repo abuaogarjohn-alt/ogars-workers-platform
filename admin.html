@@ -219,6 +219,16 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
    <span class="page-info" id="trending-page-info">Page 1</span>
    <button class="btn secondary" id="trending-next">Next →</button>
   </div>
+  <div class="notice" style="margin-top:22px"><strong>Super Admin Manual Placement Manager</strong><br>Grant free placement to any eligible advert. These grants are labelled Admin Granted and are not recorded as customer payments or revenue. Removing a placement does not delete the advert or change payment records.</div>
+  <div class="filter-grid" style="margin-top:14px">
+   <input class="search" id="manual-placement-search" placeholder="Find any advert by title, ID or category">
+   <select class="filter" id="manual-placement-package"><option value="trending">Trending</option><option value="top_recommended">Top Recommended</option><option value="vip_billboard">VIP Billboard (approved video only)</option></select>
+   <select class="filter" id="manual-placement-duration"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="180">180 days</option><option value="365">365 days</option></select>
+  </div>
+  <textarea class="search" id="manual-placement-notes" rows="2" placeholder="Optional admin note (e.g. launch campaign / goodwill placement)" style="width:100%;margin:8px 0"></textarea>
+  <div id="manual-placement-adverts" class="loading">Loading adverts for manual placement...</div>
+  <h3 style="margin:24px 0 10px">Current Admin-Granted Placements</h3>
+  <div id="manual-placement-active" class="loading">Loading manual placements...</div>
  </section>
 
  <section class="panel section" id="panel-promotions">
@@ -499,7 +509,7 @@ function tab(name){
  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="panel-"+name));
  if(name==="moderation")loadModerationQueue();
  if(name==="sellers")loadSellers();
- if(name==="trending")loadTrending();
+ if(name==="trending"){loadTrending();loadManualPlacementManager();}
  if(name==="promotions")loadPromotions();
  if(name==="vip")loadVipCampaigns();
  if(name==="staff"){loadStaff();loadStaffActivity();}
@@ -816,6 +826,69 @@ async function loadTrending(){
   $("trending-prev").disabled=trendingPage===0;$("trending-next").disabled=trendingPage>=pages-1;
  }catch(e){list.innerHTML='<div class="empty">Could not load paid Trending Ads: '+safe(e.message)+'</div>';showError("Trending placement error: "+e.message)}
 }
+
+/* SUPER ADMIN MANUAL PLACEMENT MANAGER */
+let manualAdvertRows=[];
+let manualPlacementRows=[];
+async function loadManualPlacementManager(){
+ const advertsBox=$("manual-placement-adverts"),activeBox=$("manual-placement-active");
+ if(!advertsBox||!activeBox)return;
+ advertsBox.innerHTML='<div class="loading">Loading all adverts...</div>';
+ activeBox.innerHTML='<div class="loading">Loading admin grants...</div>';
+ try{
+  const [a,p]=await Promise.all([
+   db.rpc("ogars_admin_list_all_adverts"),
+   db.rpc("ogars_admin_list_manual_placements")
+  ]);
+  if(a.error)throw a.error;if(p.error)throw p.error;
+  manualAdvertRows=a.data||[];manualPlacementRows=p.data||[];
+  renderManualPlacementAdverts();renderManualPlacementRows();
+ }catch(e){advertsBox.innerHTML='<div class="empty">Could not load adverts: '+safe(e.message)+'</div>';activeBox.innerHTML='<div class="empty">Could not load placements.</div>';showError("Manual placement manager: "+e.message)}
+}
+function renderManualPlacementAdverts(){
+ const box=$("manual-placement-adverts");if(!box)return;
+ const q=$("manual-placement-search").value.trim().toLowerCase();
+ const rows=manualAdvertRows.filter(a=>!q||[a.id,a.title,a.listing_type,a.location,a.moderation_status].some(v=>String(v||"").toLowerCase().includes(q))).slice(0,100);
+ if(!rows.length){box.innerHTML='<div class="empty">No matching adverts found.</div>';return;}
+ box.innerHTML=rows.map(a=>{
+  const isVip=String(a.listing_type||"").toLowerCase()==="vip video";
+  const approved=String(a.moderation_status||"").toLowerCase()==="approved";
+  const videoApproved=String(a.video_status||"").toLowerCase()==="approved";
+  const available=a.available===true;
+  const packageKey=$("manual-placement-package").value;
+  const eligible=approved&&available&&(packageKey==="vip_billboard"?(isVip&&videoApproved&&!!a.video_url):!isVip);
+  const reason=!approved?"Advert needs content approval":!available?"Advert is unavailable":packageKey==="vip_billboard"?(!isVip?"Select a VIP Video submission":!videoApproved?"Video review is not approved":!a.video_url?"Video file is missing":"Eligible"):(isVip?"VIP videos must use VIP Billboard":"Eligible");
+  return `<article class="item"><h3>${safe(a.title||"Untitled advert")}</h3><div class="meta">Advert ID: ${safe(a.id)} · ${safe(a.listing_type||"Advert")} · ${safe(a.location||"Location not set")}</div><div class="meta">Moderation: ${safe(a.moderation_status||"Unknown")}${isVip?" · Video review: "+safe(a.video_status||"Unknown"):""}</div><div class="meta">${safe(reason)}</div><div class="actions"><button class="btn" onclick="grantManualPlacement('${safe(a.id)}')" ${eligible?"":"disabled"}>Grant ${packageKey==="vip_billboard"?"VIP Billboard":packageKey==="top_recommended"?"Top Recommended":"Trending"}</button></div></article>`;
+ }).join("");
+}
+function renderManualPlacementRows(){
+ const box=$("manual-placement-active");if(!box)return;
+ const rows=manualPlacementRows;
+ if(!rows.length){box.innerHTML='<div class="empty">No admin-granted placements have been recorded.</div>';return;}
+ box.innerHTML=rows.map(p=>{
+  const active=p.is_active&&p.ends_at&&new Date(p.ends_at).getTime()>Date.now();
+  const label=({trending:"Trending",top_recommended:"Top Recommended",vip_billboard:"VIP Billboard"})[p.package_key]||p.package_key;
+  return `<article class="item"><h3>${safe(p.listing_title||"Advert no longer available")}</h3><div class="meta">${safe(label)} · Advert ID: ${safe(p.listing_id)}</div><div class="meta">Source: Admin Granted · ${active?"Active":"Removed / Expired"} · Ends: ${safe(formatDate(p.ends_at))}</div>${active?`<button class="btn danger" onclick="removeManualPlacement('${safe(p.id)}')">Remove placement</button>`:""}</article>`;
+ }).join("");
+}
+async function grantManualPlacement(listingId){
+ const packageKey=$("manual-placement-package").value;
+ const days=Number($("manual-placement-duration").value);
+ const packageName=({trending:"Trending",top_recommended:"Top Recommended",vip_billboard:"VIP Billboard"})[packageKey];
+ if(!confirm("Grant this advert free "+packageName+" placement for "+days+" days? It will be labelled Admin Granted and will not count as customer revenue."))return;
+ try{
+  const {error}=await db.rpc("ogars_admin_grant_placement",{p_listing_id:String(listingId),p_package_key:packageKey,p_duration_days:days,p_admin_notes:$("manual-placement-notes").value.trim()||null});
+  if(error)throw error;
+  alert("Admin placement granted successfully.");await loadManualPlacementManager();
+ }catch(e){showError("Could not grant placement: "+e.message)}
+}
+async function removeManualPlacement(placementId){
+ if(!confirm("Remove this premium placement? The original advert and all payment records will remain unchanged."))return;
+ try{const {error}=await db.rpc("ogars_admin_remove_placement",{p_placement_id:placementId});if(error)throw error;alert("Placement removed. The advert itself was not deleted.");await loadManualPlacementManager();}
+ catch(e){showError("Could not remove placement: "+e.message)}
+}
+$("manual-placement-search")?.addEventListener("input",renderManualPlacementAdverts);
+$("manual-placement-package")?.addEventListener("change",renderManualPlacementAdverts);
 
 /* PROMOTION PLACEMENT MANAGEMENT — admin-only RPCs */
 let promotionRows=[];
@@ -1334,7 +1407,7 @@ $("trending-search").addEventListener("input",()=>{
 });
 $("trending-prev").addEventListener("click",()=>{if(trendingPage>0){trendingPage--;loadTrending()}});
 $("trending-next").addEventListener("click",()=>{if((trendingPage+1)*PAGE_SIZE<trendingCount){trendingPage++;loadTrending()}});
-$("refresh-trending").addEventListener("click",()=>{trendingPage=0;loadTrending()});
+$("refresh-trending").addEventListener("click",()=>{trendingPage=0;loadTrending();loadManualPlacementManager()});
 
 $("staff-search").addEventListener("input",()=>{
  clearTimeout(searchTimer);searchTimer=setTimeout(loadStaff,350);
