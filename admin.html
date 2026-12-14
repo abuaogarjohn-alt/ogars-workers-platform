@@ -232,11 +232,9 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
  </section>
 
  <section class="panel section" id="panel-vip">
-  <h2 style="margin-bottom:12px">VIP Billboard Videos</h2>
-  <div class="notice">
-   This section is reserved for VIP electronic billboard advertisements displayed on the OGARS homepage.
-   <br><br>Connection pending: we need to identify the existing VIP video table and its columns before connecting controls here. No existing VIP data will be changed.
-  </div>
+  <div class="section-head"><h2>VIP Billboard Campaigns</h2><button class="btn secondary" id="refresh-vip-campaigns">Refresh</button></div>
+  <div class="notice">A campaign must have a verified billboard payment, a linked video that passed content review, and a valid paid period before it can be approved for homepage display. Video approval and payment verification remain separate.</div>
+  <div id="vip-campaign-list" class="loading">Open this tab to load billboard campaigns.</div>
  </section>
 
  <!-- STAFF MANAGEMENT -->
@@ -503,6 +501,7 @@ function tab(name){
  if(name==="sellers")loadSellers();
  if(name==="trending")loadTrending();
  if(name==="promotions")loadPromotions();
+ if(name==="vip")loadVipCampaigns();
  if(name==="staff"){loadStaff();loadStaffActivity();}
   if(name==="trust")loadTrustComplaints();
  if(name==="payments")loadMomoPayments();
@@ -798,19 +797,24 @@ async function setTrusted(id,isTrusted){
 }
 
 async function loadTrending(){
- const list=$("trending-list");list.innerHTML='<div class="loading">Searching featured adverts...</div>';
+ const list=$("trending-list");list.innerHTML='<div class="loading">Loading paid Trending Ads...</div>';
  try{
-  const q=$("trending-search").value.trim().replace(/[,%()]/g," ");
-  let query=db.from("discover_listings").select("id,user_id,title,listing_type,location,created_at,featured,available,expires_at",{count:"exact"}).eq("featured",true);
-  if(q){const p="%"+q+"%";query=query.or("title.ilike."+p+",location.ilike."+p+",listing_type.ilike."+p)}
-  const from=trendingPage*PAGE_SIZE,to=from+PAGE_SIZE-1;
-  const {data,error,count}=await query.order("created_at",{ascending:false}).range(from,to);
-  if(error)throw error;
-  trendingCount=count||0;list.innerHTML=data?.length?data.map(advertCard).join(""):'<div class="empty">No featured adverts found.</div>';
+  const {data,error}=await db.rpc("ogars_admin_list_advert_promotions");if(error)throw error;
+  const q=$("trending-search").value.trim().toLowerCase();
+  const now=Date.now();
+  const rows=(data||[]).filter(r=>r.status==="active"&&r.starts_at&&new Date(r.starts_at).getTime()<=now&&r.ends_at&&new Date(r.ends_at).getTime()>now);
+  const ids=[...new Set(rows.map(r=>String(r.listing_id)))];
+  let map=new Map();
+  if(ids.length){const {data:ads,error:adsError}=await db.from("discover_listings").select("id,user_id,title,listing_type,location,created_at,featured,available,expires_at,moderation_status").in("id",ids);if(adsError)throw adsError;map=new Map((ads||[]).map(x=>[String(x.id),x]));}
+  const eligible=rows.map(r=>({promotion:r,advert:map.get(String(r.listing_id))})).filter(x=>x.advert&&x.advert.moderation_status==="approved"&&x.advert.available===true&&String(x.advert.listing_type||"").toLowerCase()!=="vip video"&&(!q||[x.advert.title,x.advert.location,x.advert.listing_type].some(v=>String(v||"").toLowerCase().includes(q))));
+  trendingCount=eligible.length;
+  const from=trendingPage*PAGE_SIZE;
+  const page=eligible.slice(from,from+PAGE_SIZE);
+  list.innerHTML=page.length?page.map(({promotion:r,advert:d})=>`<article class="item"><h3>${safe(d.title||"Paid advert promotion")}</h3><div class="meta">Category: ${safe(d.listing_type||"Advert")} · Location: ${safe(d.location||"Not available")}</div><div class="meta">Advert ID: ${safe(d.id)} · Promotion ID: ${safe(r.id)}</div><div class="meta">Package: ${safe(r.promotion_type||"Promotion")} · Paid amount: ${safe(r.currency||"GHS")} ${Number(r.amount||0).toFixed(2)}</div><div class="meta">Paid placement: ${safe(r.display_scope||"both")} · Active until: ${safe(formatDate(r.ends_at))}</div><span class="status good">Paid and active</span></article>`).join(""):'<div class="empty">No paid, active Trending Ads match this search.</div>';
   const pages=Math.max(1,Math.ceil(trendingCount/PAGE_SIZE));
-  $("trending-page-info").textContent=`Page ${trendingPage+1} of ${pages} · ${trendingCount.toLocaleString()} featured`;
+  $("trending-page-info").textContent=`Page ${trendingPage+1} of ${pages} · ${trendingCount.toLocaleString()} paid active placements`;
   $("trending-prev").disabled=trendingPage===0;$("trending-next").disabled=trendingPage>=pages-1;
- }catch(e){list.innerHTML='<div class="empty">Could not load featured adverts: '+safe(e.message)+'</div>';showError("Trending search failed: "+e.message)}
+ }catch(e){list.innerHTML='<div class="empty">Could not load paid Trending Ads: '+safe(e.message)+'</div>';showError("Trending placement error: "+e.message)}
 }
 
 /* PROMOTION PLACEMENT MANAGEMENT — admin-only RPCs */
@@ -876,6 +880,40 @@ async function reviewPromotion(id,decision){
 }
 $("promotion-status-filter").addEventListener("change",loadPromotions);
 $("refresh-promotions").addEventListener("click",loadPromotions);
+
+/* PAID VIP BILLBOARD CAMPAIGNS */
+let vipCampaignRows=[];
+async function loadVipCampaigns(){
+ const list=$("vip-campaign-list");if(!list)return;
+ list.innerHTML='<div class="loading">Loading billboard campaigns...</div>';
+ try{
+  const {data,error}=await db.rpc("ogars_admin_list_billboard_campaigns");if(error)throw error;
+  vipCampaignRows=data||[];
+  if(!vipCampaignRows.length){list.innerHTML='<div class="empty">No billboard campaigns have been recorded yet.</div>';return;}
+  list.innerHTML=vipCampaignRows.map(c=>{
+   const linked=!!c.listing_id;
+   const paid=c.payment_status==="succeeded";
+   const listingApproved=c.listing_moderation_status==="approved"&&c.listing_video_status==="approved";
+   const state=c.status==="active"&&c.ends_at&&new Date(c.ends_at).getTime()<=Date.now()?"Expired":c.status||"Unknown";
+   return `<article class="item"><h3>${safe(c.campaign_title||"VIP billboard campaign")}</h3><div class="meta">Campaign ID: ${safe(c.id)}</div><div class="meta">Customer: ${safe(c.user_id)} · ${safe(c.duration_type||"Duration not set")} · ${safe(c.currency||"GHS")} ${Number(c.amount||0).toFixed(2)}</div><div class="meta">Payment: ${safe(c.payment_status||"Not linked")} · Campaign status: ${safe(state)}</div><div class="meta">Paid period: ${safe(formatDate(c.starts_at))} – ${safe(formatDate(c.ends_at))}</div><div class="meta">Linked video: ${safe(c.listing_title||"Not linked")} · Listing ID: ${safe(c.listing_id||"Not linked")}</div><div class="meta">Video moderation: ${safe(c.listing_moderation_status||"Not available")} · Video review: ${safe(c.listing_video_status||"Not available")}</div>${c.status==="pending_review"?`<div class="actions" style="margin-top:12px"><input class="search" id="vip-link-${safe(c.id)}" inputmode="numeric" placeholder="Approved VIP video listing ID" value="${safe(c.listing_id||"")}"><button class="btn secondary" onclick="linkVipVideo('${safe(c.id)}')">Link approved video</button><button class="btn" onclick="reviewVipCampaign('${safe(c.id)}','approved')" ${(!paid||!linked||!listingApproved)?"disabled":""}>Approve for homepage</button><button class="btn danger" onclick="reviewVipCampaign('${safe(c.id)}','rejected')">Reject campaign</button></div>`:""}</article>`;
+  }).join("");
+ }catch(e){list.innerHTML='<div class="empty">Could not load billboard campaigns: '+safe(e.message)+'</div>';showError("VIP campaign error: "+e.message)}
+}
+async function linkVipVideo(campaignId){
+ const listingId=$("vip-link-"+campaignId)?.value.trim();
+ if(!listingId||!/^\d+$/.test(listingId)){showError("Enter the numeric ID of the customer's approved VIP video.");return;}
+ if(!confirm("Link this campaign to VIP video listing "+listingId+"? The customer and video approval will be checked by the database."))return;
+ try{const {error}=await db.rpc("ogars_admin_link_billboard_video",{p_campaign_id:campaignId,p_listing_id:listingId});if(error)throw error;alert("Approved video linked to the paid billboard campaign.");await loadVipCampaigns();}
+ catch(e){showError("Could not link VIP video: "+e.message)}
+}
+async function reviewVipCampaign(campaignId,decision){
+ const notes=prompt(decision==="approved"?"Optional approval note:":"Enter the reason for rejecting this campaign:");
+ if(notes===null)return;if(decision==="rejected"&&!notes.trim()){alert("Please provide a rejection reason.");return;}
+ if(!confirm(decision==="approved"?"Approve this paid campaign for homepage display?":"Reject this billboard campaign?"))return;
+ try{const {error}=await db.rpc("ogars_admin_review_billboard_campaign",{p_campaign_id:campaignId,p_decision:decision,p_admin_notes:notes.trim()||null});if(error)throw error;alert(decision==="approved"?"Paid VIP billboard campaign activated.":"Billboard campaign rejected.");await loadVipCampaigns();}
+ catch(e){showError("Could not review billboard campaign: "+e.message)}
+}
+$("refresh-vip-campaigns")?.addEventListener("click",loadVipCampaigns);
 
 /* STAFF MANAGEMENT */
 const ROLE_NAMES={
