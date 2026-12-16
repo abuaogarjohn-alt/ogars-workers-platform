@@ -92,6 +92,31 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 .finance-table th{color:var(--muted);font-weight:bold}
 .inline-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 @media(min-width:650px){.finance-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.form-grid{grid-template-columns:1fr 1fr}}
+/* Refined advert manager */
+.advert-groups{display:grid;gap:18px;margin-top:18px}
+.advert-group{border:1px solid var(--line);border-radius:15px;background:#fff;overflow:hidden}
+.advert-group-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;background:#faf8ff;border-bottom:1px solid var(--line)}
+.advert-group-head h3{font-size:14px;color:var(--ink)}
+.group-count{font-size:11px;font-weight:800;border-radius:20px;padding:5px 9px;background:#eee8fb;color:#4a2785;white-space:nowrap}
+.advert-group-body{padding:12px}
+.advert-card{display:grid;grid-template-columns:1fr;gap:12px;border:1px solid #eae5f2;border-radius:13px;padding:14px;margin-bottom:10px;background:#fff;box-shadow:0 3px 12px #30205b08}
+.advert-card:last-child{margin-bottom:0}
+.advert-card-main{min-width:0}
+.advert-card h4{font-size:15px;line-height:1.4;margin-bottom:6px;overflow-wrap:anywhere}
+.advert-card-meta{font-size:12px;color:var(--muted);line-height:1.7;overflow-wrap:anywhere}
+.advert-status-rail{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.advert-status{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:6px 10px;font-size:10px;font-weight:800;background:#f0ecf8;color:#4b3477}
+.advert-status.active{background:#e7f7ed;color:#176b3a}
+.advert-status.pending{background:#fff5dc;color:#8a5a00}
+.advert-status.expired{background:#fff0f0;color:#a92338}
+.advert-status.vip{background:#eee7ff;color:#542b9a}
+.advert-card-actions{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid #f0edf5;padding-top:11px}
+.advert-card-actions .btn{min-height:40px;padding:10px 13px}
+.advert-card-actions .btn:focus-visible,.filter:focus-visible,.search:focus-visible{outline:3px solid #bda6f2;outline-offset:2px}
+.advert-card.is-active{border-left:4px solid #2d9a59}
+.advert-card.is-pending{border-left:4px solid #d69a20}
+.advert-card.is-expired{border-left:4px solid #c94b5d}
+@media(min-width:650px){.advert-card{grid-template-columns:minmax(0,1fr) 190px;align-items:center}.advert-status-rail{justify-content:flex-end;align-content:start}.advert-card-actions{grid-column:1/-1}}
 
 </style>
 </head>
@@ -140,7 +165,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
    <h2>Manage All Adverts</h2>
    <button class="btn secondary" id="refresh-adverts">Refresh</button>
   </div>
-  <p class="small">Search the database directly. Only one page of results is loaded at a time.</p>
+  <p class="small">A clearer view of your marketplace: active adverts, adverts awaiting review, and expired or inactive adverts are separated below. Filters and actions still work on the selected results page.</p>
   <input class="search" id="advert-search" placeholder="Search title, location or category">
   <div class="filter-grid">
    <select class="filter" id="category-filter">
@@ -712,22 +737,49 @@ function advertQuery({trending=false}={}){
  return query;
 }
 
+function advertGroupFor(a){
+ const moderation=String(a.moderation_status||"approved").toLowerCase();
+ if(["pending_review","changes_requested","rejected"].includes(moderation))return "review";
+ if(a.expires_at&&new Date(a.expires_at).getTime()<Date.now())return "inactive";
+ return active(a)?"active":"inactive";
+}
 function advertCard(a){
- return `<article class="item">
-  <h3>${safe(a.title||"Untitled advert")}</h3>
-  <div class="meta">${safe(a.listing_type||"Advert")} · ${safe(a.location||"Location not provided")}</div>
-  <div class="meta">Seller ID: ${safe(a.user_id||"Unavailable")}</div>
-  <div class="meta">Advert ID: ${safe(a.id)}</div>
-  <div class="meta">Posted: ${safe(formatDate(a.created_at))}</div>
-  <span class="status ${a.moderation_status==="approved"?"good":a.moderation_status==="rejected"?"off":""}">${safe(moderationStatusLabel(a.moderation_status||"approved"))}</span>
-  <span class="status ${active(a)?"good":"off"}">${active(a)?"Available":"Inactive / Expired"}</span>
-  <span class="status">${a.featured?"Featured":"Not featured"}</span>
-  <div class="actions">
-   <button class="btn secondary" onclick="toggleFeatured('${safe(a.id)}')">${a.featured?"Remove Featured":"Feature Advert"}</button>
-   <button class="btn ${a.available!==false?"danger":"secondary"}" onclick="toggleAvailable('${safe(a.id)}',${a.available!==false})">${a.available===false?"Reactivate":"Deactivate"}</button>
-   <button class="btn danger" onclick="deleteAdvert('${safe(a.id)}')">Delete</button>
+ const group=advertGroupFor(a),vip=String(a.listing_type||"").toLowerCase()==="vip video";
+ const moderation=String(a.moderation_status||"approved").toLowerCase();
+ const statusText=moderationStatusLabel(moderation);
+ const availability=active(a)?"Active":"Inactive / Expired";
+ const statusClass=group==="active"?"active":group==="review"?"pending":"expired";
+ return `<article class="advert-card ${group==="active"?"is-active":group==="review"?"is-pending":"is-expired"}">
+  <div class="advert-card-main">
+   <h4>${safe(a.title||"Untitled advert")}</h4>
+   <div class="advert-card-meta">${safe(a.listing_type||"Advert")} · ${safe(a.location||"Location not provided")}</div>
+   <div class="advert-card-meta">Advert ID: ${safe(a.id)} · Seller ID: ${safe(a.user_id||"Unavailable")}</div>
+   <div class="advert-card-meta">Posted: ${safe(formatDate(a.created_at))}${a.expires_at?" · Expires: "+safe(formatDate(a.expires_at)):""}</div>
+   ${vip?`<div class="advert-card-meta">VIP video review: ${safe(a.video_status||"Not recorded")}</div>`:""}
+  </div>
+  <div class="advert-status-rail" aria-label="Advert status">
+   <span class="advert-status ${statusClass}">${group==="active"?"●":""} ${safe(group==="active"?availability:group==="review"?statusText:availability)}</span>
+   <span class="advert-status">${safe(statusText)}</span>
+   <span class="advert-status ${vip?"vip":""}">${vip?"VIP Video":a.featured?"Featured":"Not featured"}</span>
+  </div>
+  <div class="advert-card-actions">
+   <button type="button" class="btn secondary" onclick="toggleFeatured('${safe(a.id)}')">${a.featured?"Remove Featured":"Feature Advert"}</button>
+   <button type="button" class="btn ${a.available!==false?"danger":"secondary"}" onclick="toggleAvailable('${safe(a.id)}',${a.available!==false})">${a.available===false?"Reactivate":"Deactivate"}</button>
+   <button type="button" class="btn danger" onclick="deleteAdvert('${safe(a.id)}')">Delete Advert</button>
   </div>
  </article>`;
+}
+function renderAdvertGroups(rows){
+ const groups=[
+  {key:"active",title:"Active Adverts",hint:"Approved and currently available"},
+  {key:"review",title:"Pending / Review Adverts",hint:"Pending review, changes requested or rejected"},
+  {key:"inactive",title:"Expired / Inactive Adverts",hint:"Unavailable or past their expiry date"}
+ ];
+ const html=groups.map(g=>{
+  const items=rows.filter(a=>advertGroupFor(a)===g.key);
+  return `<section class="advert-group"><div class="advert-group-head"><div><h3>${g.title}</h3><div class="small">${g.hint}</div></div><span class="group-count">${items.length} adverts</span></div><div class="advert-group-body">${items.length?items.map(advertCard).join(""):'<div class="empty">No adverts in this section on the current results page.</div>'}</div></section>`;
+ }).join("");
+ return `<div class="advert-groups">${html}</div>`;
 }
 function updateAdvertPagination(){
  const size=Number($("page-size").value),pages=Math.max(1,Math.ceil(advertCount/size));
