@@ -1193,10 +1193,16 @@ function renderModerationAdvert(a){
   ${a.moderation_note?`<div class="meta">Previous review note: ${safe(a.moderation_note)}</div>`:""}
   <div class="moderation-description">${safe(a.description||"No description supplied.")}</div>
   ${photos.length?`<div class="moderation-photos">${photos.map(url=>`<a href="${safe(url)}" target="_blank" rel="noopener"><img src="${safe(url)}" alt="Advert photo" loading="lazy"></a>`).join("")}</div>`:""}
-  ${a.video_url?`<div class="meta" style="margin-top:9px">Video: <a href="${safe(a.video_url)}" target="_blank" rel="noopener">Open submitted video</a> · Video status: ${safe(a.video_status||"Not specified")}</div>`:""}
+  ${a.video_url?`<div class="meta" style="margin-top:9px">Video: <a href="${safe(a.video_url)}" target="_blank" rel="noopener">Open submitted video</a> · Video review: ${safe(a.video_status||"Not specified")}</div>`:""}
+  ${String(a.listing_type||"").toLowerCase()==="vip video" && a.video_status==="pending"?`<div class="moderation-actions" style="padding:11px;background:#f6f0ff;border:1px solid #dfd2ff;border-radius:10px">
+   <strong style="width:100%;font-size:12px">VIP VIDEO CONTENT REVIEW — separate from advert publication</strong>
+   <button class="btn" onclick="decideVipVideo('${safe(a.id)}','approved')">Approve Video</button>
+   <button class="btn danger" onclick="decideVipVideo('${safe(a.id)}','rejected')">Reject Video</button>
+  </div>`:""}
   ${canDecide?`<div class="moderation-actions">
-   <button class="btn" onclick="decideAdvert('${safe(a.id)}','approved')">Approve & Publish</button>
-   <button class="btn danger" onclick="decideAdvert('${safe(a.id)}','rejected')">Reject</button>
+   <strong style="width:100%;font-size:12px">${String(a.listing_type||"").toLowerCase()==="vip video"?"SEPARATE ADVERT MODERATION":"ADVERT MODERATION"}</strong>
+   <button class="btn" onclick="decideAdvert('${safe(a.id)}','approved')">Approve Advert</button>
+   <button class="btn danger" onclick="decideAdvert('${safe(a.id)}','rejected')">Reject Advert</button>
    <button class="btn secondary" onclick="decideAdvert('${safe(a.id)}','changes_requested')">Request Changes</button>
   </div>`:""}
  </article>`;
@@ -1227,6 +1233,21 @@ async function loadModerationQueue(){
  }catch(e){
   list.innerHTML='<div class="empty">Could not load the review queue: '+safe(e.message)+'</div>';
   showError("Advert moderation error: "+e.message);
+ }
+}
+async function decideVipVideo(id,decision){
+ if(!["approved","rejected"].includes(decision))return;
+ const label=decision==="approved"?"approve this VIP video content":"reject this VIP video content";
+ if(!confirm("Are you sure you want to "+label+"? Video content approval is separate from advert approval, payment verification and billboard campaign approval."))return;
+ clearError();
+ try{
+  const {data,error}=await db.rpc("review_vip_video",{p_listing_id:Number(id),p_decision:decision});
+  if(error)throw error;
+  alert("VIP video content review completed: "+String(data??decision)+". The billboard campaign still requires separate payment and campaign approval.");
+  await loadModerationQueue();
+  if($("panel-vip").classList.contains("active"))await loadVipCampaigns();
+ }catch(e){
+  showError("Could not "+(decision==="approved"?"approve":"reject")+" VIP video content: "+e.message);
  }
 }
 async function decideAdvert(id,decision){
