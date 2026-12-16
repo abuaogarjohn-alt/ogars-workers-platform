@@ -93,7 +93,13 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 .inline-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 @media(min-width:650px){.finance-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.form-grid{grid-template-columns:1fr 1fr}}
 /* Refined advert manager */
-.advert-groups{display:grid;gap:18px;margin-top:18px}
+.advert-groups{display:grid;gap:18px;margin-top:18px;text-align:left}
+#advert-list{text-align:left}
+.advert-group-head,.advert-group-body,.advert-card,.advert-card-main{text-align:left}
+.advert-card{align-items:start}
+.advert-card-meta{overflow-wrap:anywhere}
+.advert-status-rail,.advert-card-actions{justify-content:flex-start}
+.advert-card-actions .btn{white-space:normal;line-height:1.25}
 .advert-group{border:1px solid var(--line);border-radius:15px;background:#fff;overflow:hidden}
 .advert-group-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;background:#faf8ff;border-bottom:1px solid var(--line)}
 .advert-group-head h3{font-size:14px;color:var(--ink)}
@@ -721,7 +727,7 @@ async function loadStats(){
 
 function advertQuery({trending=false}={}){
  const q=(trending?$("trending-search").value:$("advert-search").value).trim().replace(/[,%()]/g," ");
- let query=db.from("discover_listings").select("id,user_id,title,listing_type,location,created_at,featured,available,expires_at,moderation_status",{count:"exact"});
+ let query=db.from("discover_listings").select("id,user_id,title,listing_type,location,created_at,featured,available,expires_at,moderation_status,video_status,video_url",{count:"exact"});
  if(q){const pattern="%"+q+"%";query=query.or("title.ilike."+pattern+",location.ilike."+pattern+",listing_type.ilike."+pattern)}
  if(!trending){
   const category=$("category-filter").value,region=$("region-filter").value.trim(),status=$("status-filter").value,sellerId=$("seller-id-filter").value.trim();
@@ -755,7 +761,7 @@ function advertCard(a){
    <div class="advert-card-meta">${safe(a.listing_type||"Advert")} · ${safe(a.location||"Location not provided")}</div>
    <div class="advert-card-meta">Advert ID: ${safe(a.id)} · Seller ID: ${safe(a.user_id||"Unavailable")}</div>
    <div class="advert-card-meta">Posted: ${safe(formatDate(a.created_at))}${a.expires_at?" · Expires: "+safe(formatDate(a.expires_at)):""}</div>
-   ${vip?`<div class="advert-card-meta">VIP video review: ${safe(a.video_status||"Not recorded")}</div>`:""}
+   ${vip?`<div class="advert-card-meta"><strong>VIP video review:</strong> <span class="advert-status ${String(a.video_status||"").toLowerCase()==="approved"?"active":String(a.video_status||"").toLowerCase()==="rejected"?"expired":"pending"}">${safe(a.video_status||"Not recorded")}</span></div>`:""}
   </div>
   <div class="advert-status-rail" aria-label="Advert status">
    <span class="advert-status ${statusClass}">${group==="active"?"●":""} ${safe(group==="active"?availability:group==="review"?statusText:availability)}</span>
@@ -765,6 +771,7 @@ function advertCard(a){
   <div class="advert-card-actions">
    <button type="button" class="btn secondary" onclick="toggleFeatured('${safe(a.id)}')">${a.featured?"Remove Featured":"Feature Advert"}</button>
    <button type="button" class="btn ${a.available!==false?"danger":"secondary"}" onclick="toggleAvailable('${safe(a.id)}',${a.available!==false})">${a.available===false?"Reactivate":"Deactivate"}</button>
+   ${vip?`<button type="button" class="btn secondary" onclick="tab('moderation')">Open VIP Review Queue</button>`:""}
    <button type="button" class="btn danger" onclick="deleteAdvert('${safe(a.id)}')">Delete Advert</button>
   </div>
  </article>`;
