@@ -201,7 +201,7 @@ const priceOf=a=>val(a,["price","amount","advert_price","price_ghs","asking_pric
 function priceNumber(a){const p=priceOf(a);if(p===null||p==="")return null;const n=Number(String(p).replace(/[^\d.-]/g,""));return Number.isFinite(n)?n:null}
 function money(a){const p=priceOf(a);if(p===null||p==="")return "";const n=priceNumber(a);if(n!==null&&n>0)return "GH₵ "+n.toLocaleString("en-GH",{maximumFractionDigits:2});if(String(p).toLowerCase().includes("free"))return "Free";return ""}
 function imageOf(a){let x=val(a,["image_url","imageUrl","image","photo_url","photo","cover_image","coverImage","thumbnail","main_image","image_urls","images","photos","photo_urls"],"");if(Array.isArray(x))x=x[0]||"";if(typeof x==="string"&&x.includes(",")&&!x.trim().startsWith("["))x=x.split(",").map(v=>v.trim()).filter(Boolean)[0]||"";if(typeof x==="string"&&x.trim().startsWith("[")){try{const j=JSON.parse(x);if(Array.isArray(j))x=j[0]||""}catch(e){}}if(x&&typeof x==="object")x=x.url||x.publicUrl||x.public_url||x.path||"";if(typeof x!=="string"||!x.trim())return FALLBACK_IMAGE;x=x.trim();if(/^https?:\/\//i.test(x))return x;if(!x.startsWith("/"))return SUPABASE_URL+"/storage/v1/object/public/discover-photos/"+x;return FALLBACK_IMAGE}
-function active(a){const s=String(val(a,["status","approval_status","listing_status"],"")).toLowerCase();if(["deleted","rejected","inactive","expired","removed"].includes(s)||a.is_active===false||a.active===false)return false;const e=val(a,["expires_at","expiry_date","expires_on"],null);if(e){const t=new Date(e).getTime();if(Number.isFinite(t)&&t<Date.now())return false}return true}
+function active(a){const s=String(val(a,["status","approval_status","listing_status"],"")).toLowerCase();const moderation=String(a.moderation_status||"").toLowerCase();if(moderation!=="approved"||["deleted","rejected","inactive","expired","removed"].includes(s)||a.is_active===false||a.active===false||a.available===false)return false;const e=val(a,["expires_at","expiry_date","expires_on"],null);if(e){const t=new Date(e).getTime();if(Number.isFinite(t)&&t<Date.now())return false}return true}
 function ago(v){if(!v)return "Recently posted";const d=new Date(v);if(Number.isNaN(d.getTime()))return "Recently posted";const m=Math.max(0,Math.floor((Date.now()-d.getTime())/60000));if(m<60)return m<2?"Just now":m+" minutes ago";const h=Math.floor(m/60);if(h<24)return h+" hour"+(h===1?"":"s")+" ago";const days=Math.floor(h/24);if(days<7)return days+" day"+(days===1?"":"s")+" ago";return d.toLocaleDateString("en-GH",{day:"numeric",month:"short"})}
 function advertUrl(a){const id=val(a,["id","advert_id","listing_id"],null);return id===null?"discover.html":"discover-details.html?id="+encodeURIComponent(String(id))}
 function renderAdverts(){
@@ -243,27 +243,23 @@ async function loadAdverts() {
 
     const activeRows = rows.filter(active);
 
-    // Keep VIP Video adverts out of Trending Ads.
-    adverts = activeRows.filter(a =>
-      String(a.listing_type || "").toLowerCase() !== "vip video"
-    );
+    // Trending Ads: only adverts approved by moderation and explicitly marked featured.
+    // VIP Video listings are never included in the Trending Ads feed.
+    adverts = activeRows.filter(a => {
+      const type = String(a.listing_type || "").trim().toLowerCase();
+      const featured = a.featured === true || String(a.featured).toLowerCase() === "true";
+      return type !== "vip video" && featured;
+    });
 
     renderAdverts();
 
-    // Show only approved VIP videos, while retaining other eligible VIP adverts.
-    vipItems = activeRows.filter(a => {
-      const type = String(a.listing_type || "").toLowerCase();
-
-      if (type === "vip video") {
-        // Do not request or load VIP video URLs while the temporary switch is off.
-        return VIP_VIDEO_ENABLED
-          && String(a.video_status || "").toLowerCase() === "approved"
-          && !!mediaUrl(a);
-      }
-
-      // While testing, keep image-based VIP adverts but skip video-based adverts.
-      return vipEligible(a) && !!(imageOf(a) || (VIP_VIDEO_ENABLED && mediaUrl(a)));
-    });
+    // VIP Deals: only the dedicated VIP Video listing type with both approvals.
+    // Ordinary featured/VIP adverts must never enter this video player.
+    vipItems = activeRows.filter(a =>
+      String(a.listing_type || "").trim().toLowerCase() === "vip video"
+      && String(a.video_status || "").trim().toLowerCase() === "approved"
+      && !!mediaUrl(a)
+    );
 
     vipIndex = 0;
     showVip();
