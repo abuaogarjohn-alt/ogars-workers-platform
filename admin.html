@@ -217,6 +217,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
   </div>
   <div class="filter-grid">
    <select class="filter" id="moderation-filter">
+    <option value="vip_video_pending">VIP Videos Awaiting Content Review</option>
     <option value="pending_review">Pending Review</option>
     <option value="changes_requested">Changes Requested</option>
     <option value="rejected">Rejected</option>
@@ -771,7 +772,7 @@ function advertCard(a){
   <div class="advert-card-actions">
    <button type="button" class="btn secondary" onclick="toggleFeatured('${safe(a.id)}')">${a.featured?"Remove Featured":"Feature Advert"}</button>
    <button type="button" class="btn ${a.available!==false?"danger":"secondary"}" onclick="toggleAvailable('${safe(a.id)}',${a.available!==false})">${a.available===false?"Reactivate":"Deactivate"}</button>
-   ${vip?`<button type="button" class="btn secondary" onclick="tab('moderation')">Open VIP Review Queue</button>`:""}
+   ${vip?`<button type="button" class="btn secondary" onclick="openVipVideoReviewQueue()">Open VIP Review Queue</button>`:""}
    <button type="button" class="btn danger" onclick="deleteAdvert('${safe(a.id)}')">Delete Advert</button>
   </div>
  </article>`;
@@ -1266,6 +1267,14 @@ function renderModerationAdvert(a){
   </div>`:""}
  </article>`;
 }
+function openVipVideoReviewQueue(){
+ const filter=$("moderation-filter");
+ if(filter)filter.value="vip_video_pending";
+ const search=$("moderation-search");
+ if(search)search.value="";
+ tab("moderation");
+}
+
 async function loadModerationQueue(){
  const list=$("moderation-list");
  if(!list)return;
@@ -1277,7 +1286,11 @@ async function loadModerationQueue(){
    .select("id,user_id,title,listing_type,location,description,phone,whatsapp,website,event_date,event_time,photo_urls,video_url,video_status,created_at,moderation_status,moderation_note,reviewed_by,reviewed_at")
    .order("created_at",{ascending:true})
    .limit(100);
-  if(status)query=query.eq("moderation_status",status);
+  if(status==="vip_video_pending"){
+   query=query.eq("listing_type","VIP Video").eq("video_status","pending");
+  }else if(status){
+   query=query.eq("moderation_status",status);
+  }
   if(term){
    const p="%"+term+"%";
    if(uuidValid(term))query=query.or("title.ilike."+p+",location.ilike."+p+",user_id.eq."+term);
@@ -1288,7 +1301,9 @@ async function loadModerationQueue(){
   moderationRows=data||[];
   list.innerHTML=moderationRows.length
    ?moderationRows.map(renderModerationAdvert).join("")
-   :'<div class="empty">No adverts found for this moderation status.</div>';
+   :(status==="vip_video_pending"
+     ?'<div class="empty">No VIP videos are awaiting content review.</div>'
+     :'<div class="empty">No adverts found for this moderation status.</div>');
  }catch(e){
   list.innerHTML='<div class="empty">Could not load the review queue: '+safe(e.message)+'</div>';
   showError("Advert moderation error: "+e.message);
