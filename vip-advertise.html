@@ -365,6 +365,20 @@
         transition: none !important;
       }
     }
+
+    .payment-card { margin-top:20px; padding:23px; border:1px solid #e8e4f7; border-radius:20px; background:#fff; box-shadow:0 8px 30px #2b205b0a; }
+    .payment-card h2 { margin:0; font-size:21px; }
+    .payment-card .muted { color:var(--muted); font-size:13px; }
+    .price-options { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:14px 0; }
+    .price-option { border:1px solid var(--border); border-radius:12px; padding:14px; cursor:pointer; }
+    .price-option:has(input:checked) { border:2px solid var(--purple); background:var(--lavender); }
+    .price-option strong { display:block; color:var(--purple-dark); font-size:20px; }
+    .price-option small { color:var(--muted); }
+    .payment-help { padding:13px; border-radius:11px; background:#f8f6ff; color:#4b32bd; font-size:13px; margin:12px 0; }
+    .payment-button { display:block; width:100%; min-height:50px; border:0; border-radius:11px; background:linear-gradient(105deg,#5936e8,#754fff); color:#fff; font:inherit; font-weight:650; cursor:pointer; }
+    .payment-button:disabled { opacity:.55; cursor:not-allowed; }
+    @media(max-width:480px){ .payment-card{padding:19px 16px}.price-options{grid-template-columns:1fr 1fr} }
+
   </style>
 </head>
 
@@ -457,6 +471,37 @@
           You'll be notified when a decision is made.
         </p>
       </form>
+    </section>
+
+    <section class="payment-card" id="billboard-payment">
+      <h2>Billboard campaign payment</h2>
+      <p class="muted">This step is available after your VIP video has been approved by the OGARS team.</p>
+      <div class="field">
+        <label for="approved-video">Choose an approved VIP video <span class="required">*</span></label>
+        <select id="approved-video" style="width:100%;min-height:48px;padding:12px;border:1px solid #d7d5e8;border-radius:10px;background:#fff;color:var(--navy);font:inherit">
+          <option value="">Loading your approved videos...</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="campaign-title">Campaign title <span class="required">*</span></label>
+        <input id="campaign-title" maxlength="150" placeholder="Enter your Billboard campaign title">
+      </div>
+      <label>Choose campaign duration <span class="required">*</span></label>
+      <div class="price-options">
+        <label class="price-option"><input type="radio" name="billboard-duration" value="weekly" checked> <strong id="weekly-price">GH₵100</strong><small>7-day campaign</small></label>
+        <label class="price-option"><input type="radio" name="billboard-duration" value="monthly"> <strong id="monthly-price">GH₵300</strong><small>1-month campaign</small></label>
+      </div>
+      <div class="payment-help" id="momo-instructions">MTN MoMo payment details will be displayed here once the official OGARS Billboard payment number and account name are configured. Please do not send money to an unverified number.</div>
+      <div class="field">
+        <label for="momo-reference">MTN MoMo transaction reference <span class="required">*</span></label>
+        <input id="momo-reference" maxlength="120" placeholder="Enter the transaction reference from your MoMo receipt">
+      </div>
+      <div class="field">
+        <label for="payment-note">Additional note (optional)</label>
+        <textarea id="payment-note" maxlength="1000" placeholder="Any additional payment information"></textarea>
+      </div>
+      <button class="payment-button" id="billboard-pay-submit" type="button">Submit payment for verification</button>
+      <p id="billboard-payment-status" role="status" aria-live="polite" class="muted"></p>
     </section>
   </main>
 
@@ -618,6 +663,104 @@
         submitButton.textContent = "Submit for review";
       }
     });
+
+
+    // Billboard payment uses the existing manual MTN MoMo workflow.
+    // Set these two values to the verified OGARS Billboard MoMo account details before publishing.
+    const OGARS_BILLBOARD_MOMO_NUMBER = "";
+    const OGARS_BILLBOARD_MOMO_NAME = "";
+    const approvedVideoSelect = document.getElementById("approved-video");
+    const campaignTitleInput = document.getElementById("campaign-title");
+    const billboardPayButton = document.getElementById("billboard-pay-submit");
+    const billboardPaymentStatus = document.getElementById("billboard-payment-status");
+    const momoInstructions = document.getElementById("momo-instructions");
+    let approvedVipVideos = [];
+
+    async function loadBillboardPaymentOptions() {
+      const { data: authData, error: authError } = await db.auth.getUser();
+      if (authError || !authData?.user) {
+        approvedVideoSelect.innerHTML = '<option value="">Log in to view your approved videos</option>';
+        return;
+      }
+      const { data, error } = await db.from("discover_listings")
+        .select("id,title,video_url,video_status,moderation_status,available")
+        .eq("user_id", authData.user.id)
+        .eq("listing_type", "VIP Video")
+        .eq("video_status", "approved")
+        .eq("moderation_status", "approved")
+        .eq("available", true)
+        .not("video_url", "is", null)
+        .order("created_at", { ascending: false });
+      if (error) {
+        approvedVideoSelect.innerHTML = '<option value="">Could not load approved videos</option>';
+        billboardPaymentStatus.textContent = "Unable to load your approved videos: " + error.message;
+        return;
+      }
+      approvedVipVideos = data || [];
+      approvedVideoSelect.innerHTML = approvedVipVideos.length
+        ? '<option value="">Select an approved video</option>' + approvedVipVideos.map(v => '<option value="' + String(v.id).replace(/\"/g,'&quot;') + '">' + String(v.title || ('VIP Video #' + v.id)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</option>').join("")
+        : '<option value="">No approved VIP videos available yet</option>';
+      if (OGARS_BILLBOARD_MOMO_NUMBER && OGARS_BILLBOARD_MOMO_NAME) {
+        momoInstructions.textContent = "Pay the selected campaign amount to OGARS via MTN MoMo: " + OGARS_BILLBOARD_MOMO_NUMBER + " (" + OGARS_BILLBOARD_MOMO_NAME + "). Then enter the transaction reference below. Your campaign will remain pending until the payment is verified by OGARS.";
+      }
+    }
+
+    async function loadBillboardPrices() {
+      const { data, error } = await db.from("ogars_service_prices")
+        .select("duration_type,amount,currency")
+        .eq("service_code", "billboard").eq("is_active", true);
+      if (error) {
+        billboardPaymentStatus.textContent = "Could not load Billboard prices: " + error.message;
+        return;
+      }
+      (data || []).forEach(row => {
+        const target = row.duration_type === "weekly" ? "weekly-price" : row.duration_type === "monthly" ? "monthly-price" : null;
+        if (target) document.getElementById(target).textContent = (row.currency || "GHS") + " " + Number(row.amount).toFixed(2);
+      });
+    }
+
+    billboardPayButton.addEventListener("click", async () => {
+      billboardPaymentStatus.textContent = "";
+      const selectedVideo = approvedVipVideos.find(v => String(v.id) === approvedVideoSelect.value);
+      const duration = document.querySelector('input[name="billboard-duration"]:checked')?.value;
+      const transactionReference = document.getElementById("momo-reference").value.trim();
+      const campaignTitle = campaignTitleInput.value.trim();
+      const customerNote = document.getElementById("payment-note").value.trim();
+      if (!selectedVideo) { billboardPaymentStatus.textContent = "Please select one of your approved VIP videos."; return; }
+      if (!campaignTitle) { billboardPaymentStatus.textContent = "Please enter a campaign title."; campaignTitleInput.focus(); return; }
+      if (!duration) { billboardPaymentStatus.textContent = "Please choose weekly or monthly duration."; return; }
+      if (!transactionReference) { billboardPaymentStatus.textContent = "Please enter your MTN MoMo transaction reference."; return; }
+      if (!OGARS_BILLBOARD_MOMO_NUMBER || !OGARS_BILLBOARD_MOMO_NAME) {
+        billboardPaymentStatus.textContent = "Payment submission is not enabled yet: the official OGARS Billboard MoMo number and account name must first be added to this page.";
+        return;
+      }
+      billboardPayButton.disabled = true;
+      billboardPayButton.textContent = "Submitting...";
+      try {
+        const { data, error } = await db.rpc("ogars_submit_momo_payment", {
+          p_payment_purpose: "billboard",
+          p_transaction_reference: transactionReference,
+          p_duration_type: duration,
+          p_campaign_title: campaignTitle,
+          p_media_url: selectedVideo.video_url,
+          p_media_type: "video",
+          p_customer_note: customerNote || null
+        });
+        if (error) throw error;
+        billboardPaymentStatus.textContent = "Your Billboard payment reference has been submitted successfully. Reference ID: " + data + ". Your campaign is awaiting manual payment verification by OGARS. It will not appear on the homepage until payment and campaign approval are complete.";
+        document.getElementById("momo-reference").value = "";
+        document.getElementById("payment-note").value = "";
+      } catch (err) {
+        billboardPaymentStatus.textContent = "Payment submission failed: " + (err.message || "Please try again.");
+      } finally {
+        billboardPayButton.disabled = false;
+        billboardPayButton.textContent = "Submit payment for verification";
+      }
+    });
+
+    loadBillboardPaymentOptions();
+    loadBillboardPrices();
+
   </script>
 </body>
   </html>
