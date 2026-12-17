@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#5936e8">
-  <title>VIP Video Submission | OGARS PLATFORM</title>
+  <title>VIP Video Submission | OGARS MARKET</title>
 
   <style>
     :root {
@@ -385,7 +385,7 @@
 <body>
   <div class="topbar">
     <div>
-      <div class="brand"><span>OGARS</span> PLATFORM</div>
+      <div class="brand"><span>OGARS</span> MARKET</div>
       <div class="tagline">BUY · SELL · FIND · CONNECT</div>
     </div>
     <a class="back-home" href="index.html">← Home</a>
@@ -491,7 +491,14 @@
         <label class="price-option"><input type="radio" name="billboard-duration" value="weekly" checked> <strong id="weekly-price">GH₵100</strong><small>7-day campaign</small></label>
         <label class="price-option"><input type="radio" name="billboard-duration" value="monthly"> <strong id="monthly-price">GH₵300</strong><small>1-month campaign</small></label>
       </div>
-      <div class="payment-help" id="momo-instructions">MTN MoMo payment details will be displayed here once the official OGARS Billboard payment number and account name are configured. Please do not send money to an unverified number.</div>
+      <div class="payment-help" id="momo-instructions">
+        <strong>Pay with MTN MoMo</strong><br>
+        Send the exact campaign amount to this OGARS payment number:<br>
+        <strong style="display:inline-block;font-size:22px;letter-spacing:1px;margin:8px 0">0543358188</strong>
+        <button type="button" id="copy-momo-number" style="margin-left:10px;padding:8px 12px;border:1px solid #5936e8;border-radius:8px;background:#fff;color:#4323c5;font:inherit;font-weight:600">Copy number</button><br>
+        Account name: <strong>Franscica Amuzu</strong><br>
+        Open MTN MoMo with *170# and confirm the account name before sending payment. Then enter your transaction reference below.
+      </div>
       <div class="field">
         <label for="momo-reference">MTN MoMo transaction reference <span class="required">*</span></label>
         <input id="momo-reference" maxlength="120" placeholder="Enter the transaction reference from your MoMo receipt">
@@ -666,9 +673,8 @@
 
 
     // Billboard payment uses the existing manual MTN MoMo workflow.
-    // Set these two values to the verified OGARS Billboard MoMo account details before publishing.
-    const OGARS_BILLBOARD_MOMO_NUMBER = "";
-    const OGARS_BILLBOARD_MOMO_NAME = "";
+    const OGARS_BILLBOARD_MOMO_NUMBER = "0543358188";
+    const OGARS_BILLBOARD_MOMO_NAME = "Franscica Amuzu";
     const approvedVideoSelect = document.getElementById("approved-video");
     const campaignTitleInput = document.getElementById("campaign-title");
     const billboardPayButton = document.getElementById("billboard-pay-submit");
@@ -676,7 +682,24 @@
     const momoInstructions = document.getElementById("momo-instructions");
     let approvedVipVideos = [];
 
+    // Show the verified payment recipient independently of login/video approval state.
+    const copyMomoNumberButton = document.getElementById("copy-momo-number");
+    copyMomoNumberButton.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(OGARS_BILLBOARD_MOMO_NUMBER);
+        copyMomoNumberButton.textContent = "Copied";
+      } catch (_) {
+        momoInstructions.insertAdjacentText("beforeend", " Number: " + OGARS_BILLBOARD_MOMO_NUMBER);
+      }
+    });
+
     async function loadBillboardPaymentOptions() {
+      momoInstructions.innerHTML = '<strong>Pay with MTN MoMo</strong><br>Send the exact campaign amount to this OGARS payment number:<br><strong style="display:inline-block;font-size:22px;letter-spacing:1px;margin:8px 0">' + OGARS_BILLBOARD_MOMO_NUMBER + '</strong> <button type="button" id="copy-momo-number" style="padding:8px 12px;border:1px solid #5936e8;border-radius:8px;background:#fff;color:#4323c5;font:inherit;font-weight:600">Copy number</button><br>Account name: <strong>' + OGARS_BILLBOARD_MOMO_NAME + '</strong><br>Open MTN MoMo with *170# and confirm the account name before sending payment. Then enter your transaction reference below.';
+      const copyButton = document.getElementById("copy-momo-number");
+      copyButton.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(OGARS_BILLBOARD_MOMO_NUMBER); copyButton.textContent = "Copied"; }
+        catch (_) { copyButton.textContent = OGARS_BILLBOARD_MOMO_NUMBER; }
+      });
       const { data: authData, error: authError } = await db.auth.getUser();
       if (authError || !authData?.user) {
         approvedVideoSelect.innerHTML = '<option value="">Log in to view your approved videos</option>';
@@ -700,9 +723,6 @@
       approvedVideoSelect.innerHTML = approvedVipVideos.length
         ? '<option value="">Select an approved video</option>' + approvedVipVideos.map(v => '<option value="' + String(v.id).replace(/\"/g,'&quot;') + '">' + String(v.title || ('VIP Video #' + v.id)).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</option>').join("")
         : '<option value="">No approved VIP videos available yet</option>';
-      if (OGARS_BILLBOARD_MOMO_NUMBER && OGARS_BILLBOARD_MOMO_NAME) {
-        momoInstructions.textContent = "Pay the selected campaign amount to OGARS via MTN MoMo: " + OGARS_BILLBOARD_MOMO_NUMBER + " (" + OGARS_BILLBOARD_MOMO_NAME + "). Then enter the transaction reference below. Your campaign will remain pending until the payment is verified by OGARS.";
-      }
     }
 
     async function loadBillboardPrices() {
@@ -730,10 +750,6 @@
       if (!campaignTitle) { billboardPaymentStatus.textContent = "Please enter a campaign title."; campaignTitleInput.focus(); return; }
       if (!duration) { billboardPaymentStatus.textContent = "Please choose weekly or monthly duration."; return; }
       if (!transactionReference) { billboardPaymentStatus.textContent = "Please enter your MTN MoMo transaction reference."; return; }
-      if (!OGARS_BILLBOARD_MOMO_NUMBER || !OGARS_BILLBOARD_MOMO_NAME) {
-        billboardPaymentStatus.textContent = "Payment submission is not enabled yet: the official OGARS Billboard MoMo number and account name must first be added to this page.";
-        return;
-      }
       billboardPayButton.disabled = true;
       billboardPayButton.textContent = "Submitting...";
       try {
