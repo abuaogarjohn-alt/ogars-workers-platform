@@ -84,6 +84,14 @@ header h1 {
   touch-action: pan-y;
 }
 
+.main-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  background: #111;
+}
 .main-photo {
   width: 100%;
   height: 100%;
@@ -772,7 +780,7 @@ async function loadAdvert() {
       return;
     }
 
-    renderAdvert(listing);
+    await renderAdvert(listing);
 
   } catch (error) {
     console.error("Advert loading error:", error);
@@ -788,7 +796,7 @@ async function loadAdvert() {
 
 /* RENDER ADVERT */
 
-function renderAdvert(listing) {
+async function renderAdvert(listing) {
 
   // If the advert was opened without an explicit return page, route it
   // back to its own marketplace category instead of the legacy green dashboard.
@@ -818,9 +826,47 @@ function renderAdvert(listing) {
     if (inferredReturnPage) setReturnDestination(inferredReturnPage);
   }
 
-  /* PHOTOS */
+  /* MEDIA: VIP videos use a private Storage object and need a signed URL. */
+  const isVipVideo = String(listing.listing_type || "").trim().toLowerCase() === "vip video";
+  let photoHtml = "";
 
-  photos = [];
+  if (isVipVideo) {
+    photos = [];
+    if (listing.video_url) {
+      const { data: signedVideo, error: videoUrlError } = await supabaseClient
+        .storage
+        .from("vip-videos")
+        .createSignedUrl(String(listing.video_url), 3600);
+
+      if (videoUrlError || !signedVideo?.signedUrl) {
+        console.error("VIP video URL error:", videoUrlError);
+        photoHtml = `
+          <div class="photo-area">
+            <div class="no-photo">🎬 Video preview is temporarily unavailable. Please try again later.</div>
+          </div>
+        `;
+      } else {
+        photoHtml = `
+          <div class="photo-area">
+            <div class="main-photo-wrapper">
+              <video class="main-video" controls playsinline preload="metadata"
+                src="${escapeAttribute(signedVideo.signedUrl)}">
+                Your browser does not support HTML5 video.
+              </video>
+            </div>
+          </div>
+        `;
+      }
+    } else {
+      photoHtml = `
+        <div class="photo-area">
+          <div class="no-photo">🎬 No video file is attached to this VIP advert.</div>
+        </div>
+      `;
+    }
+  } else {
+    /* Ordinary adverts retain their existing photo gallery. */
+    photos = [];
 
   if (listing.photo_urls) {
     if (Array.isArray(listing.photo_urls)) {
@@ -847,9 +893,7 @@ function renderAdvert(listing) {
 
   currentPhotoIndex = 0;
 
-  let photoHtml = "";
-
-  if (photos.length) {
+  if (!isVipVideo && photos.length) {
     photoHtml = `
       <div class="photo-area">
         <div class="main-photo-wrapper" id="main-photo-wrapper">
@@ -905,12 +949,13 @@ function renderAdvert(listing) {
         }
       </div>
     `;
-  } else {
+  } else if (!isVipVideo) {
     photoHtml = `
       <div class="photo-area">
         <div class="no-photo">📷 No Photo Available</div>
       </div>
     `;
+  }
   }
 
 
