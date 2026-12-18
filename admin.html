@@ -145,6 +145,21 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
  </div>
  <div id="error-box" class="error"></div>
 
+ <section class="section" aria-label="Website analytics">
+  <div class="section-head">
+   <div><h2>Website Analytics</h2><p class="small">Live visitor counts and account activity.</p></div>
+   <button class="btn secondary" id="refresh-analytics" type="button">Refresh</button>
+  </div>
+  <div class="stats">
+   <div class="stat"><label>Total Registered Users</label><strong id="analytics-registered">—</strong></div>
+   <div class="stat"><label>Active Users (30 days)</label><strong id="analytics-active">—</strong></div>
+   <div class="stat"><label>Total Website Visitors</label><strong id="analytics-visitors">—</strong></div>
+   <div class="stat"><label>Visitors Online (2 min)</label><strong id="analytics-online">—</strong></div>
+  </div>
+  <p class="small">Active users are accounts that signed in within the last 30 days. Online visitors are browsers that sent a homepage heartbeat within the last 2 minutes. Visitor totals are browser-based and currently track the homepage only.</p>
+  <div id="analytics-error" class="error" role="status"></div>
+ </section>
+
  <section class="stats">
   <div class="stat"><label>Total Adverts</label><strong id="total-adverts">—</strong></div>
   <div class="stat"><label>Active Adverts</label><strong id="active-adverts">—</strong></div>
@@ -698,7 +713,7 @@ async function checkAdmin(){
   $("admin-email").textContent=currentUser.email||"Administrator";
   $("loading").hidden=true;
   $("admin-app").hidden=false;
-  await Promise.all([loadStats(),loadAdverts()]);
+  await Promise.all([loadStats(),loadAdverts(),loadDashboardAnalytics()]);
  }catch(e){
   console.error(e);
   $("loading").textContent="We could not verify administrator access: "+(e.message||"Please sign in again.");
@@ -710,6 +725,32 @@ async function countRows(builder){
  if(error)throw error;
  return count??0;
 }
+/* WEBSITE ANALYTICS — secure admin-only Supabase RPC */
+async function loadDashboardAnalytics(){
+ const errorBox=$("analytics-error");
+ errorBox.style.display="none";
+ $("analytics-registered").textContent="…";
+ $("analytics-active").textContent="…";
+ $("analytics-visitors").textContent="…";
+ $("analytics-online").textContent="…";
+ try{
+  const {data,error}=await db.rpc("ogars_admin_dashboard_analytics");
+  if(error)throw error;
+  const row=Array.isArray(data)?data[0]:data;
+  if(!row)throw new Error("The analytics function returned no data.");
+  $("analytics-registered").textContent=Number(row.total_registered_users||0).toLocaleString();
+  $("analytics-active").textContent=Number(row.active_users_30_days||0).toLocaleString();
+  $("analytics-visitors").textContent=Number(row.total_visitors||0).toLocaleString();
+  $("analytics-online").textContent=Number(row.online_visitors||0).toLocaleString();
+ }catch(e){
+  ["analytics-registered","analytics-active","analytics-visitors","analytics-online"].forEach(id=>$(id).textContent="—");
+  errorBox.textContent="Could not load website analytics: "+(e.message||"Unknown error");
+  errorBox.style.display="block";
+  console.error("Website analytics:",e);
+ }
+}
+$("refresh-analytics").addEventListener("click",loadDashboardAnalytics);
+
 async function loadStats(){
  try{
   const now=new Date().toISOString();
