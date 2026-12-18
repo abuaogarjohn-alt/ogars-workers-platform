@@ -87,6 +87,24 @@ body{background:linear-gradient(180deg,#f0edff 0,#fff 300px,#f8f7ff 100%);color:
 .vip-title{display:flex;align-items:center;gap:10px}.vip-icon{width:39px;height:39px;background:#fff;color:#5b35ed;border-radius:50%;display:grid;place-items:center;font-size:20px}.vip-title h2{margin:0;color:#fff;font-size:21px}.vip-title p{margin:3px 0 0;color:#e4ddff;font-size:11px}.vip-explore{font-size:12px;font-weight:800;color:#fff;white-space:nowrap}
 .vip-stage{height:clamp(220px,42vw,430px);position:relative;background:#080812;display:grid;place-items:center;overflow:hidden}
 .vip-stage video,.vip-stage img{width:100%;height:100%;object-fit:contain;background:#080812;display:block}
+/* OGARS branded inter-ad transition */
+.vip-stage{isolation:isolate;background:linear-gradient(135deg,#160b3d,#39208f 48%,#100b2c)}
+.vip-transition{position:absolute;inset:0;z-index:4;display:grid;place-items:center;overflow:hidden;opacity:1;transition:opacity .7s ease;background:radial-gradient(ellipse at 18% 22%,rgba(173,145,255,.42),transparent 34%),radial-gradient(ellipse at 82% 78%,rgba(104,68,255,.48),transparent 38%),linear-gradient(125deg,#160b3d,#39208f 48%,#100b2c)}
+.vip-transition.is-leaving{opacity:0;pointer-events:none}
+.vip-transition:before,.vip-transition:after{content:"";position:absolute;width:70%;height:160%;top:-30%;left:-90%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.13),transparent);transform:rotate(22deg);animation:ogarsSweep 2.2s ease-in-out infinite}
+.vip-transition:after{animation-delay:1.1s;opacity:.55}
+.vip-transition-inner{position:relative;z-index:1;text-align:center;padding:18px;color:#fff}
+.vip-transition-mark{width:clamp(58px,10vw,90px);height:clamp(58px,10vw,90px);margin:0 auto 13px;display:grid;place-items:center;border-radius:24px;border:2px solid rgba(255,255,255,.72);background:linear-gradient(145deg,#8c70ff,#552de0);box-shadow:0 0 28px rgba(190,172,255,.5);font-size:clamp(29px,5vw,48px);font-weight:950;animation:ogarsPulse 1.7s ease-in-out infinite}
+.vip-transition-brand{font-size:clamp(22px,4vw,38px);font-weight:950;letter-spacing:2px;text-shadow:0 3px 18px rgba(0,0,0,.25)}
+.vip-transition-tag{margin-top:9px;font-size:clamp(10px,1.8vw,15px);font-weight:800;letter-spacing:2px;color:#e6ddff}
+.vip-transition-dots{display:flex;justify-content:center;gap:7px;margin-top:19px}
+.vip-transition-dots i{width:7px;height:7px;border-radius:50%;background:#fff;opacity:.35;animation:ogarsDot 1s ease-in-out infinite}
+.vip-transition-dots i:nth-child(2){animation-delay:.16s}.vip-transition-dots i:nth-child(3){animation-delay:.32s}
+@keyframes ogarsSweep{0%{left:-90%}100%{left:130%}}
+@keyframes ogarsPulse{0%,100%{transform:scale(.96);box-shadow:0 0 18px rgba(190,172,255,.35)}50%{transform:scale(1.04);box-shadow:0 0 34px rgba(210,196,255,.75)}}
+@keyframes ogarsDot{0%,80%,100%{transform:translateY(0);opacity:.3}40%{transform:translateY(-5px);opacity:1}}
+@media(prefers-reduced-motion:reduce){.vip-transition:before,.vip-transition:after,.vip-transition-mark,.vip-transition-dots i{animation:none!important}}
+
 .vip-stage a{position:absolute;inset:0;z-index:2}
 .vip-progress{height:3px;background:#dcd5ff}.vip-progress span{display:block;height:100%;width:0;background:#7251ed}
 .vip-screen-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 13px;background:#f2efff;color:#4d477c;font-size:11px}
@@ -347,12 +365,35 @@ async function showVip() {
 
   if (!stage) return;
 
-  stage.querySelectorAll("video,img,a").forEach(n => n.remove());
+  stage.querySelectorAll("video,img,a,.vip-transition").forEach(n => n.remove());
 
   clearTimeout(vipTimer);
   clearInterval(vipTick);
 
+  // Branded interstitial covers the stage while the next advert loads.
+  const transition = document.createElement("div");
+  transition.className = "vip-transition";
+  transition.setAttribute("aria-label", "OGARS Market — Buy, Sell, Discover, Connect");
+  transition.innerHTML = `<div class="vip-transition-inner">
+    <div class="vip-transition-mark" aria-hidden="true">O</div>
+    <div class="vip-transition-brand">OGARS MARKET</div>
+    <div class="vip-transition-tag">BUY · SELL · DISCOVER · CONNECT</div>
+    <div class="vip-transition-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+  </div>`;
+  stage.appendChild(transition);
+
+  let transitionClosed = false;
+  let transitionFallback;
+  function finishVipTransition() {
+    if (transitionClosed || !transition.isConnected) return;
+    transitionClosed = true;
+    clearTimeout(transitionFallback);
+    transition.classList.add("is-leaving");
+    setTimeout(() => transition.remove(), 750);
+  }
+
   if (!vipItems.length) {
+    transition.remove();
     if (empty) empty.style.display = "none";
     cap.textContent = "No active paid VIP billboard campaigns yet";
     $("vip-progress-fill").style.width = "0%";
@@ -378,11 +419,13 @@ async function showVip() {
     const im = document.createElement("img");
     im.src = img;
     im.alt = titleOf(a);
+    im.onload = finishVipTransition;
     im.onerror = () => {
       im.onerror = null;
       im.src = FALLBACK_IMAGE;
     };
     stage.insertBefore(im, link);
+    if (im.complete && im.naturalWidth > 0) finishVipTransition();
   }
 
   if (isVipVideo) {
@@ -423,6 +466,7 @@ async function showVip() {
       el.preload = "metadata";
       el.setAttribute("aria-label", titleOf(a));
 
+      el.addEventListener("canplay", finishVipTransition, { once: true });
       el.addEventListener("error", () => {
         if (el.isConnected) {
           el.remove();
@@ -449,6 +493,7 @@ async function showVip() {
       el.preload = "metadata";
       el.setAttribute("aria-label", titleOf(a));
 
+      el.addEventListener("canplay", finishVipTransition, { once: true });
       el.addEventListener("error", () => {
         if (el.isConnected) {
           el.remove();
@@ -462,6 +507,9 @@ async function showVip() {
       showImage();
     }
   }
+
+  // Safety release if a browser never reports that the media is ready.
+  transitionFallback = setTimeout(finishVipTransition, 12000);
 
   const started = Date.now();
 
