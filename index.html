@@ -567,6 +567,74 @@ document.querySelectorAll("[data-ai-example]").forEach(b => {
   });
 });
 
+
+/* OGARS anonymous public visitor tracking.
+   Requires the ogars_track_public_visitor(p_visitor_id uuid) RPC migration.
+   A persistent random ID is stored locally; no IP address or personal details are collected. */
+(function initOgarsVisitorTracking() {
+  const VISITOR_KEY = "ogars_public_visitor_id_v1";
+  const HEARTBEAT_MS = 60000;
+  let visitorId = "";
+
+  try {
+    visitorId = localStorage.getItem(VISITOR_KEY) || "";
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(visitorId)) {
+      visitorId = (window.crypto && typeof crypto.randomUUID === "function")
+        ? crypto.randomUUID()
+        : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+            const r = Math.random() * 16 | 0;
+            return (c === "x" ? r : (r & 3 | 8)).toString(16);
+          });
+      localStorage.setItem(VISITOR_KEY, visitorId);
+    }
+  } catch (e) {
+    // If local storage is unavailable, keep tracking best-effort for this page view.
+    visitorId = (window.crypto && typeof crypto.randomUUID === "function")
+      ? crypto.randomUUID()
+      : "";
+  }
+
+  if (!visitorId) return;
+
+  let lastSentAt = 0;
+  let sending = false;
+
+  async function sendVisitorHeartbeat(force) {
+    if (sending || document.visibilityState === "hidden") return;
+    const now = Date.now();
+    if (!force && now - lastSentAt < HEARTBEAT_MS - 2000) return;
+    sending = true;
+    try {
+      const response = await fetch(SUPABASE_URL + "/rest/v1/rpc/ogars_track_public_visitor", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + SUPABASE_KEY
+        },
+        body: JSON.stringify({ p_visitor_id: visitorId }),
+        keepalive: true
+      });
+      if (!response.ok) {
+        console.warn("OGARS visitor tracking is not active yet:", response.status);
+      } else {
+        lastSentAt = Date.now();
+      }
+    } catch (error) {
+      console.warn("OGARS visitor heartbeat could not be sent:", error);
+    } finally {
+      sending = false;
+    }
+  }
+
+  sendVisitorHeartbeat(true);
+  window.setInterval(() => sendVisitorHeartbeat(false), HEARTBEAT_MS);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") sendVisitorHeartbeat(true);
+  });
+  window.addEventListener("pageshow", () => sendVisitorHeartbeat(true));
+})();
+
 $("year").textContent = new Date().getFullYear();
 loadAdverts();
 </script>
