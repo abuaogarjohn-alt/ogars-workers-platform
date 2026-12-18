@@ -30,6 +30,7 @@ body {
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
+  padding-bottom: 82px;
 }
 
 header {
@@ -474,6 +475,57 @@ footer {
     font-size: 12px;
   }
 }
+
+/* CONSISTENT CUSTOMER MOBILE NAVIGATION */
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  min-height: 70px;
+  padding: 7px 5px calc(7px + env(safe-area-inset-bottom));
+  background: #fff;
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -3px 14px rgba(35, 20, 65, .08);
+}
+.bottom-nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  color: #77718a;
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 3px 1px;
+}
+.bottom-nav .nav-icon {
+  font-size: 22px;
+  line-height: 1.2;
+}
+.bottom-nav a:active,
+.bottom-nav a:focus-visible {
+  color: var(--purple);
+}
+@media (min-width: 700px) {
+  .bottom-nav {
+    max-width: 760px;
+    left: 50%;
+    right: auto;
+    width: 100%;
+    transform: translateX(-50%);
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+  }
+}
+
 </style>
 </head>
 
@@ -485,8 +537,8 @@ footer {
 
 <div class="container">
 
-  <a href="my-adverts.html" class="back-button" id="back-button">
-    ← Back to My Adverts
+  <a href="index.html" class="back-button" id="back-button">
+    ← Back
   </a>
 
   <div id="content">
@@ -502,6 +554,15 @@ footer {
 <footer>
   © 2026 OGARS MARKET. Ghana's Online Marketplace.
 </footer>
+
+<!-- STANDARD CUSTOMER SHORTCUT NAVIGATION -->
+<nav class="bottom-nav" aria-label="Main navigation">
+  <a href="index.html"><span class="nav-icon">⌂</span><span>Home</span></a>
+  <a href="discover.html"><span class="nav-icon">▦</span><span>Explore</span></a>
+  <a href="advertise.html"><span class="nav-icon">＋</span><span>Post Ad</span></a>
+  <a href="search.html"><span class="nav-icon">⌕</span><span>Search</span></a>
+  <a href="dashboard.html"><span class="nav-icon">♙</span><span>Account</span></a>
+</nav>
 
 <!-- FULLSCREEN PHOTO VIEWER -->
 
@@ -543,57 +604,49 @@ const content = document.getElementById("content");
 const params = new URLSearchParams(window.location.search);
 const listingId = params.get("id");
 
-/* RETURN NAVIGATION */
-
+/* RETURN NAVIGATION
+   Use the page passed by the advert card. If it is missing, use the
+   same-site referring page; otherwise return safely to the homepage. */
 const backButton = document.getElementById("back-button");
 
-const allowedReturnPages = [
+const allowedReturnPages = new Set([
+  "index.html",
+  "discover.html",
+  "find-products.html",
   "agriculture-food.html",
   "home-living.html",
   "fashion-beauty.html",
   "phones-tablets.html",
   "find-property.html",
-  "discover.html",
-  "find-products.html",
   "vehicles.html",
   "business.html",
   "jobs.html",
   "workers.html",
   "skilled-workers-exact-design.html",
-  "find-products.html?category=Electronics"
-];
+  "my-adverts.html",
+  "account-my-adverts.html",
+  "dashboard.html"
+]);
 
-const returnPage = params.get("from");
-
-const returnPageLabels = {
-  "agriculture-food.html": "← Back to Agriculture & Food",
-  "home-living.html": "← Back to Home & Living",
-  "fashion-beauty.html": "← Back to Fashion & Beauty",
-  "phones-tablets.html": "← Back to Phones & Tablets",
-  "find-property.html": "← Back to Properties",
-  "discover.html": "← Back to Discover",
-  "find-products.html": "← Back to Products",
-  "vehicles.html": "← Back to Vehicles",
-  "business.html": "← Back to Businesses",
-  "jobs.html": "← Back to Jobs & Employment",
-  "workers.html": "← Back to Workers",
-  "skilled-workers-exact-design.html": "← Back to Skilled Workers & Services",
-  "find-products.html?category=Electronics": "← Back to Electronics"
-};
-
-function setReturnDestination(page) {
-  if (!allowedReturnPages.includes(page)) return false;
-  backButton.href = page;
-  backButton.textContent = returnPageLabels[page] || "← Back to Adverts";
-  return true;
+function safeReturnUrl(candidate) {
+  if (!candidate) return null;
+  try {
+    const url = new URL(candidate, window.location.origin);
+    if (url.origin !== window.location.origin) return null;
+    const page = url.pathname.split("/").filter(Boolean).pop() || "index.html";
+    if (!allowedReturnPages.has(page)) return null;
+    return url.pathname + url.search + url.hash;
+  } catch (_) {
+    return null;
+  }
 }
 
-const hasExplicitReturnDestination = setReturnDestination(returnPage);
+const returnFromParameter = safeReturnUrl(params.get("from"));
+const returnFromReferrer = safeReturnUrl(document.referrer);
+const returnDestination = returnFromParameter || returnFromReferrer || "index.html";
 
-if (!hasExplicitReturnDestination) {
-  backButton.href = "my-adverts.html";
-  backButton.textContent = "← Back to My Adverts";
-}
+backButton.href = returnDestination;
+backButton.textContent = "← Back";
 
 let photos = [];
 let currentPhotoIndex = 0;
@@ -797,34 +850,6 @@ async function loadAdvert() {
 /* RENDER ADVERT */
 
 async function renderAdvert(listing) {
-
-  // If the advert was opened without an explicit return page, route it
-  // back to its own marketplace category instead of the legacy green dashboard.
-  if (!hasExplicitReturnDestination) {
-    const listingType = String(listing.listing_type || "").trim().toLowerCase();
-    let inferredReturnPage = "";
-
-    if (listingType === "businesses" || listingType === "business") {
-      inferredReturnPage = "business.html";
-    } else if (listingType === "jobs & employment" || listingType === "jobs") {
-      inferredReturnPage = "jobs.html";
-    } else if (listingType === "home & living") {
-      inferredReturnPage = "home-living.html";
-    } else if (listingType === "phones & tablets" || listingType === "phones and tablets") {
-      inferredReturnPage = "phones-tablets.html";
-    } else if (listingType === "vehicles & drivers" || listingType === "vehicles") {
-      inferredReturnPage = "vehicles.html";
-    } else if (listingType === "products & goods" || listingType === "products" || listingType === "goods") {
-      inferredReturnPage = "find-products.html";
-    } else if (listingType === "electronics") {
-      inferredReturnPage = "find-products.html?category=Electronics";
-    } else if (listingType === "skilled workers" || listingType === "services" ||
-               listingType === "skilled workers & services") {
-      inferredReturnPage = "skilled-workers-exact-design.html";
-    }
-
-    if (inferredReturnPage) setReturnDestination(inferredReturnPage);
-  }
 
   /* MEDIA: VIP videos use a private Storage object and need a signed URL. */
   const isVipVideo = String(listing.listing_type || "").trim().toLowerCase() === "vip video";
