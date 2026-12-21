@@ -91,39 +91,67 @@ async function compressPhoto(file){try{let bitmap;if("createImageBitmap"in windo
 photoInput.addEventListener("change",async()=>{const picked=Array.from(photoInput.files||[]);photoInput.value="";if(!picked.length)return;const accepted=picked.filter(f=>f.type.startsWith("image/")&&f.size<=10*1024*1024),rejected=picked.filter(f=>!f.type.startsWith("image/")||f.size>10*1024*1024);if(rejected.length)say(rejected.length+" file(s) skipped. Choose image files no larger than 10 MB each.","error");if(!accepted.length)return;photoCount.textContent="Optimizing "+accepted.length+" photo(s)...";for(const file of accepted)selectedPhotos.push(await compressPhoto(file));if(!rejected.length)clearMsg();drawPreviews();});
 function drawPreviews(){preview.innerHTML="";photoCount.textContent=selectedPhotos.length?selectedPhotos.length+" photo(s) ready to upload. You can add more or remove any photo.":"No photos selected yet.";selectedPhotos.forEach((file,i)=>{const reader=new FileReader();reader.onload=e=>{const box=document.createElement("div");box.className="preview";const img=document.createElement("img");img.src=e.target.result;img.alt="Photo preview";const b=document.createElement("button");b.type="button";b.className="remove";b.textContent="×";b.setAttribute("aria-label","Remove photo");b.onclick=()=>{selectedPhotos.splice(i,1);drawPreviews();};box.append(img,b);preview.appendChild(box);};reader.readAsDataURL(file);});}
 
+function explainPublishError(err,stage){
+ const raw=String(err?.message||err||"Unknown error");
+ const msg=raw.toLowerCase();
+ const code=String(err?.code||"");
+ if(msg.includes("session")||msg.includes("jwt")||msg.includes("token")||msg.includes("not authenticated"))
+  return "Your OGARS login session has expired or could not be verified. Please sign out, sign in again, then publish your advert. Your form details are still here.";
+ if(msg.includes("failed to fetch")||msg.includes("network")||msg.includes("load failed")||msg.includes("internet"))
+  return "We couldn't reach OGARS Market. Check your internet connection, wait a moment and try again. Your advert has not been confirmed as published.";
+ if(msg.includes("payload too large")||msg.includes("file size")||msg.includes("maximum size")||msg.includes("entity too large"))
+  return "One of your photos is too large for upload. Remove it or choose a smaller image, then try again.";
+ if(msg.includes("bucket")&& (msg.includes("not found")||msg.includes("does not exist")))
+  return "The photo storage service is not available right now. Please try again later or contact OGARS support.";
+ if(msg.includes("row-level security")||msg.includes("permission denied")||msg.includes("not authorized")||code==="42501")
+  return stage==="photo" ? "OGARS could not accept the photo because of a storage permission issue. Please sign in again. If it continues, contact OGARS support." : "OGARS could not save this advert because the account does not have permission. Please sign in again. If it continues, contact OGARS support.";
+ if(msg.includes("duplicate key")||code==="23505")
+  return "This advert may already have been submitted. Please check My Adverts before trying again. If it isn't there, contact OGARS support.";
+ if(msg.includes("invalid input syntax")||msg.includes("null value")||msg.includes("column")||msg.includes("schema cache"))
+  return "Some advert information could not be saved because of a system data issue. Please check the required fields. If everything is complete, contact OGARS support and share this reference: "+(code||"DATA_ERROR");
+ if(stage==="photo") return "A photo could not be uploaded. Check your connection and try again. If the problem continues, remove that photo and choose another image. Details: "+raw;
+ if(stage==="save") return "Your photos were uploaded, but OGARS could not save the advert details. Please try again. If it keeps happening, contact OGARS support. Details: "+raw;
+ return "We couldn't publish your advert. Check that all required fields are complete and that you're signed in, then try again. Details: "+raw;
+}
+
 form.addEventListener("submit",async e=>{
  e.preventDefault();if(submit.disabled)return;clearMsg();
- if(!category.value||!purpose.value||!$("title").value.trim()||!regionSelect.value||!townSelect.value||(townSelect.value==="Other town / area"&&!otherTownInput.value.trim())){say("Please select a category, advert purpose, title and Ghana region/town.","error");return;}
- if(!form.reportValidity())return;
+ if(!category.value||!purpose.value||!$("title").value.trim()||!regionSelect.value||!townSelect.value||(townSelect.value==="Other town / area"&&!otherTownInput.value.trim())){say("Please select a category, advert purpose, title and Ghana region/town. Complete the highlighted required fields.","error");return;}
+ if(!form.reportValidity()){say("Please correct the highlighted fields before publishing.","error");return;}
  submit.disabled=true;submit.textContent="Publishing...";
+ let stage="login";let uploadedPaths=[];
  try{
   const {data:sessionData,error:sessionError}=await client.auth.getSession();
-  if(sessionError)throw new Error("We couldn't read your login session: "+sessionError.message);
+  if(sessionError)throw sessionError;
   let user=sessionData.session?.user||null;
   if(!user){
    const {data:userData,error:userError}=await client.auth.getUser();
-   if(userError)throw new Error("We couldn't verify your login: "+userError.message);
+   if(userError)throw userError;
    user=userData.user||null;
   }
-  if(!user){say("Please log in to publish an advert. Taking you to your OGARS account page...","error");submit.disabled=false;submit.textContent="Publish advert";setTimeout(()=>location.href="account.html",1400);return;}
+  if(!user){say("Your OGARS login session is missing. Please sign in again, then return to this page to publish your advert. Your entered details have been kept.","error");return;}
   const title=$("title").value.trim(),region=regionSelect.value,town=townSelect.value==="Other town / area"?otherTownInput.value.trim():townSelect.value,specific=$("specific-location").value.trim(),location=[town,region,specific].filter(Boolean).join(", ");
   const details=["Agriculture & Food category: "+category.value,"Advert purpose: "+purpose.value,"Region: "+region,"Town / area: "+town];
   if(specific)details.push("Specific location: "+specific);
   dynamic.querySelectorAll("input,select").forEach(el=>{if(el.value.trim())details.push(el.dataset.label+": "+el.value.trim());});
   const description=[$("description").value.trim(),details.join("\n\n")].filter(Boolean).join("\n\n"),phone=$("phone").value.trim(),whatsapp=$("whatsapp").value.trim(),website=$("website").value.trim(),photoUrls=[];
-  for(const file of selectedPhotos){
+  stage="photo";
+  for(let i=0;i<selectedPhotos.length;i++){
+   const file=selectedPhotos[i];photoCount.textContent="Uploading photo "+(i+1)+" of "+selectedPhotos.length+"...";
    const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"-"),path=user.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,9)+"-"+safe;
    const {error}=await client.storage.from("discover-photos").upload(path,file);
-   if(error)throw new Error("Photo upload failed: "+error.message);
+   if(error)throw error;uploadedPaths.push(path);
    const {data}=client.storage.from("discover-photos").getPublicUrl(path);
-   if(data?.publicUrl)photoUrls.push(data.publicUrl);
+   if(!data?.publicUrl)throw new Error("The photo was uploaded but its public URL could not be created.");
+   photoUrls.push(data.publicUrl);
   }
+  stage="save";
   const listing={user_id:user.id,title,listing_type:"Agriculture & Food",location:location||null,description:description||null,phone:phone||null,whatsapp:whatsapp||null,website:website||null,event_date:null,event_time:null,photo_urls:photoUrls.length?photoUrls.join(","):null,featured:false,available:true};
   const {error:insertError}=await client.from("discover_listings").insert([listing]);
-  if(insertError)throw new Error("Advert could not be saved: "+insertError.message);
+  if(insertError)throw insertError;
   form.reset();selectedPhotos=[];preview.innerHTML="";photoCount.textContent="No photos selected yet.";townSelect.disabled=true;fillSelect(townSelect,[],"Choose a region first");otherTownWrap.classList.add("hidden");otherTownInput.required=false;dynamic.innerHTML="";
-  say("Your Agriculture & Food advert has been published successfully!","success");window.scrollTo({top:0,behavior:"smooth"});
- }catch(err){console.error("OGARS Agriculture & Food advert error:",err);say("Unable to publish your advert. "+(err.message||"Please try again."),"error");}
+  say("Your Agriculture & Food advert has been published successfully! You can view it under My Adverts.","success");window.scrollTo({top:0,behavior:"smooth"});
+ }catch(err){console.error("OGARS Agriculture & Food advert error:",err);say(explainPublishError(err,stage),"error");}
  finally{submit.disabled=false;submit.textContent="Publish advert";}
 });
 </script></body></html>
