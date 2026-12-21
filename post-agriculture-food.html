@@ -11,7 +11,7 @@ button,input,select,textarea{font:inherit}.header{background:linear-gradient(115
 .brand-copy h1{font-size:clamp(22px,5vw,30px);line-height:1.05;margin:0;font-weight:800}.brand-copy p{margin:6px 0 0;color:#f0e8ff;font-size:14px}
 .container{max-width:760px;padding:22px 15px 38px;margin:0 auto}.card{background:#fff;border:1px solid #e8ddff;border-radius:21px;padding:clamp(18px,4vw,28px);box-shadow:0 5px 18px rgba(70,39,130,.08)}
 .intro,.help,.hint,.small-note{color:var(--muted);font-size:13px}.step{color:var(--purple);font-size:12px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px}
-h2{font-size:21px;margin:0 0 5px}label{display:block;font-size:14px;font-weight:700;margin:17px 0 7px}
+h2{font-size:21px;margin:0 0 5px}label{display:block;font-size:14px;font-weight:700;margin:17px 0 7px}.required-star{color:#dc2626;font-weight:900}.prepublish-note{margin:20px 0 0;padding:13px 14px;border-radius:12px;background:#fff7ed;color:#8a3412;border:1px solid #fed7aa;font-size:14px}.field-error{border-color:#dc2626!important;background:#fff7f7!important}.progress-note{margin-top:12px;padding:10px 12px;border-radius:10px;background:#f1eaff;color:#38166f;font-size:14px}
 .optional{font-size:12px;font-weight:normal;color:var(--muted)}input,select,textarea{width:100%;padding:12px 14px;border:1.5px solid #d8d0e2;border-radius:12px;background:#fff;color:var(--navy);min-height:48px;max-width:100%}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 3px #542b9a1f}textarea{min-height:110px}
 .category{background:#f8f5ff;border-color:#bda8e6;font-weight:bold}.divider{border-top:1px solid var(--border);margin-top:24px;padding-top:20px}
@@ -22,8 +22,6 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple);
 .preview{position:relative}.preview img{width:100%;height:100px;object-fit:cover;border-radius:10px}.remove{position:absolute;right:4px;top:4px;background:#b42335;color:white;border:0;border-radius:50%;width:26px;height:26px;cursor:pointer}
 .submit{width:100%;border:0;background:var(--purple);color:white;font-weight:bold;padding:15px;border-radius:12px;margin-top:23px;cursor:pointer}.submit:disabled{opacity:.65}
 .message{display:none;margin-top:14px;padding:12px;border-radius:10px;font-size:14px}.message.show{display:block}.error{background:#fff0f0;color:#9b1c2c}.success{background:#ecfdf3;color:#176b3a}
-.choice-row{display:flex;gap:10px;flex-wrap:wrap}.choice-pill{display:flex;align-items:center;gap:8px;border:1px solid var(--border);border-radius:12px;padding:11px 14px;background:#fff;cursor:pointer;font-weight:700}.choice-pill input{width:auto;min-height:0;margin:0;accent-color:var(--purple)}
-.message details{margin-top:9px;font-size:12px}.message code{white-space:pre-wrap;overflow-wrap:anywhere}.field-hint{font-size:12px;color:var(--muted);margin:5px 0 0}
 .bottomlink{display:block;text-align:center;margin-top:18px;color:var(--purple);font-weight:bold;text-decoration:none}footer{text-align:center;color:var(--muted);font-size:12px;padding:24px}
 @media(max-width:520px){.grid{grid-template-columns:1fr}.full{grid-column:auto}#preview-grid{grid-template-columns:repeat(2,1fr)}.header{padding:16px 13px}.brand-icon{width:44px;height:44px;font-size:28px}.container{padding:16px 12px 30px}.card{border-radius:18px}}
 </style></head><body>
@@ -32,28 +30,19 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple);
 <p class="intro">Advertise farm produce, grains and foodstuff, farm inputs, poultry, fish and seafood, livestock, processed foods, farm equipment and agricultural services.</p>
 <form id="advertise-form">
 <p class="step">Step 1 of 3</p><h2>Choose your category</h2><p class="help">Select the same category names customers see on the OGARS homepage.</p>
-<label for="listing-type">Category *</label><select id="listing-type" class="category" required>
+<label for="listing-type">Category <span class="required-star">*</span></label><select id="listing-type" class="category" required>
 <option value="">Choose a category</option><option>Farm Produce &amp; Vegetables</option><option>Grains &amp; Foodstuff</option><option>Farm Inputs &amp; Equipment</option><option>Poultry &amp; Eggs</option><option>Fish &amp; Seafood</option><option>Livestock &amp; Animal Products</option><option>Processed Foods &amp; Ingredients</option><option>Farms &amp; Agricultural Services</option>
 </select>
-<label for="advert-purpose">Advert purpose *</label><select id="advert-purpose" required><option value="">Choose purpose</option><option>For sale</option><option>Wanted</option><option>Service offered</option></select>
+<label for="advert-purpose">Advert purpose <span class="required-star">*</span></label><select id="advert-purpose" required><option value="">Choose purpose</option><option>For sale</option><option>Wanted</option><option>Service offered</option></select>
 <div class="divider"><p class="step">Step 2 of 3</p><h2>Advert details</h2><p class="help">Tell customers what you are offering.</p></div>
-<label for="title">Advert title *</label><input id="title" maxlength="100" placeholder="e.g. Fresh tomatoes available for sale" required>
-<div class="grid" id="ghana-location-fields"><div><label for="region">Region in Ghana *</label><select id="region" required><option value="">Choose a region</option></select></div><div><label for="town">Town / area *</label><select id="town" required disabled><option value="">Choose a region first</option></select></div>
-<div id="other-town-wrap" class="full hidden"><label for="other-town">Enter town / area *</label><input id="other-town" placeholder="Enter town or area"></div>
+<label for="title">Advert title <span class="required-star">*</span></label><input id="title" maxlength="100" placeholder="e.g. Fresh tomatoes available for sale" required>
+<div class="grid" id="ghana-location-fields"><div><label for="region">Region in Ghana <span class="required-star">*</span></label><select id="region" required><option value="">Choose a region</option></select></div><div><label for="town">Town / area <span class="required-star">*</span></label><select id="town" required disabled><option value="">Choose a region first</option></select></div>
+<div id="other-town-wrap" class="full hidden"><label for="other-town">Enter town / area <span class="required-star">*</span></label><input id="other-town" placeholder="Enter town or area"></div>
 <div class="full"><label for="specific-location">Specific location / landmark <span class="optional">(optional)</span></label><input id="specific-location" placeholder="e.g. Near Achimota Market"></div></div>
 <div id="dynamic-fields" class="grid"></div>
-<div id="delivery-section" class="divider hidden">
-  <p class="step">Delivery details</p>
-  <label>Do you offer delivery? *</label>
-  <div class="choice-row" role="radiogroup" aria-label="Do you offer delivery?">
-    <label class="choice-pill"><input type="radio" name="delivery-option" value="Yes"> Yes</label>
-    <label class="choice-pill"><input type="radio" name="delivery-option" value="No"> No</label>
-  </div>
-  <div id="delivery-fee-wrap" class="hidden">
-    <label for="delivery-fee">Delivery fee (GH₵) *</label>
-    <input id="delivery-fee" type="number" min="0" step="0.01" placeholder="Enter delivery fee; enter 0 for free delivery">
-    <p class="field-hint">Enter 0 if you offer free delivery.</p>
-  </div>
+<div class="divider"><h2>Delivery details</h2><p class="help">Let customers know whether delivery is available.</p>
+<label for="delivery-available">Do you offer delivery?</label><select id="delivery-available"><option value="No">No</option><option value="Yes">Yes</option></select>
+<div id="delivery-fee-wrap" class="hidden"><label for="delivery-fee">Delivery amount (GH₵)</label><input id="delivery-fee" type="number" min="0" step="0.01" placeholder="e.g. 20"><label for="delivery-negotiable">Is the delivery amount negotiable?</label><select id="delivery-negotiable"><option value="No">No</option><option value="Yes">Yes</option></select></div>
 </div>
 <label for="description">Description <span class="optional">(optional)</span></label><textarea id="description" placeholder="Describe the product, variety, quality, weight, quantity, freshness, packaging or service details..."></textarea>
 <div class="grid"><div><label for="phone">Phone number <span class="optional">(optional)</span></label><input id="phone" type="tel" placeholder="e.g. 0241234567"></div><div><label for="whatsapp">WhatsApp number <span class="optional">(optional)</span></label><input id="whatsapp" type="tel" placeholder="e.g. 0241234567"></div><div class="full"><label for="website">Website / social link <span class="optional">(optional)</span></label><input id="website" type="url" placeholder="https://example.com"></div></div>
@@ -61,7 +50,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple);
 <div class="photos"><label class="photo-button" for="listing-photos">＋ Add photos</label><input id="listing-photos" type="file" accept="image/*" multiple>
 <p class="hint"><strong>Select several photos at once</strong> or tap Add photos again to add more. Maximum original size: <strong>10 MB per photo</strong>. Larger photos will be rejected. OGARS automatically resizes and compresses accepted photos.</p>
 <p id="photo-count" class="small-note" aria-live="polite">No photos selected yet.</p><div id="preview-grid"></div></div>
-<div id="message" class="message" role="status" aria-live="polite"></div><button id="submit-button" class="submit" type="submit">Publish advert</button>
+<p class="prepublish-note"><strong>Please ensure all fields marked with a <span class="required-star">red *</span> are completed before publishing your advert.</strong> Optional fields can be left blank.</p><div id="message" class="message" role="status" aria-live="polite"></div><p id="progress-note" class="progress-note hidden" role="status" aria-live="polite"></p><button id="submit-button" class="submit" type="submit">Publish advert</button>
 </form><a class="bottomlink" href="advertise.html">← Back to all categories</a>
 </section></main><footer>© 2026 OGARS MARKET. Trusted people. Real opportunities.</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -69,263 +58,71 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple);
 const SUPABASE_URL="https://pawqsmcswoypuiihfbrr.supabase.co";
 const SUPABASE_KEY="sb_publishable_skeGOdL2kqtHNQwXJjmSSg_exGApfnb";
 const AUTH_STORAGE_KEY="sb-pawqsmcswoypuiihfbrr-auth-token";
-
-// Read the same login session whether the OGARS login page stored it in
-// localStorage or sessionStorage. Keep writes in the storage already in use.
 const authStorage={
-  getItem(key){
-    const localValue=window.localStorage.getItem(key);
-    return localValue!==null?localValue:window.sessionStorage.getItem(key);
-  },
-  setItem(key,value){
-    const useLocal=window.localStorage.getItem(key)!==null ||
-      (key===AUTH_STORAGE_KEY && window.sessionStorage.getItem(key)===null);
-    if(useLocal){window.localStorage.setItem(key,value);window.sessionStorage.removeItem(key);}
-    else{window.sessionStorage.setItem(key,value);window.localStorage.removeItem(key);}
-  },
-  removeItem(key){window.localStorage.removeItem(key);window.sessionStorage.removeItem(key);}
+ getItem(key){return window.localStorage.getItem(key) ?? window.sessionStorage.getItem(key);},
+ setItem(key,value){
+  if(window.localStorage.getItem(AUTH_STORAGE_KEY)!==null){
+   window.localStorage.setItem(key,value);window.sessionStorage.removeItem(key);
+  }else{
+   window.sessionStorage.setItem(key,value);window.localStorage.removeItem(key);
+  }
+ },
+ removeItem(key){window.localStorage.removeItem(key);window.sessionStorage.removeItem(key);}
 };
-
-const client=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
-  auth:{storage:authStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}
-});
-const $=id=>document.getElementById(id);
-const form=$("advertise-form"),category=$("listing-type"),purpose=$("advert-purpose"),dynamic=$("dynamic-fields");
+const client=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storage:authStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id),form=$("advertise-form"),category=$("listing-type"),purpose=$("advert-purpose"),dynamic=$("dynamic-fields");
 const regionSelect=$("region"),townSelect=$("town"),otherTownWrap=$("other-town-wrap"),otherTownInput=$("other-town");
-const photoInput=$("listing-photos"),preview=$("preview-grid"),photoCount=$("photo-count"),submit=$("submit-button"),message=$("message");
-const deliverySection=$("delivery-section"),deliveryFeeWrap=$("delivery-fee-wrap"),deliveryFeeInput=$("delivery-fee");
+const photoInput=$("listing-photos"),preview=$("preview-grid"),photoCount=$("photo-count"),submit=$("submit-button"),message=$("message"),progressNote=$("progress-note"),deliverySelect=$("delivery-available"),deliveryWrap=$("delivery-fee-wrap"),deliveryFee=$("delivery-fee"),deliveryNegotiable=$("delivery-negotiable");
+deliverySelect.addEventListener("change",()=>{const yes=deliverySelect.value==="Yes";deliveryWrap.classList.toggle("hidden",!yes);deliveryFee.required=yes&&deliveryNegotiable.value==="No";if(!yes){deliveryFee.value="";deliveryNegotiable.value="No";}});deliveryNegotiable.addEventListener("change",()=>{deliveryFee.required=deliverySelect.value==="Yes"&&deliveryNegotiable.value==="No";});
 let selectedPhotos=[];
-
 const regionTowns={"Ahafo":["Goaso","Kenyasi","Bechem","Hwidiem","Duayaw Nkwanta","Other town / area"],"Ashanti":["Kumasi","Obuasi","Ejisu","Mampong","Konongo","Bekwai","Offinso","Ejura","Nkawie","Other town / area"],"Bono":["Sunyani","Berekum","Dormaa Ahenkro","Wenchi","Sampa","Drobo","Other town / area"],"Bono East":["Techiman","Kintampo","Nkoranza","Atebubu","Yeji","Other town / area"],"Central":["Cape Coast","Kasoa","Winneba","Mankessim","Swedru","Elmina","Saltpond","Other town / area"],"Eastern":["Koforidua","Nsawam","Suhum","Nkawkaw","Mpraeso","Akim Oda","Aburi","Akwatia","Other town / area"],"Greater Accra":["Whole Greater Accra","Adenta","Adabraka","Accra Metropolitan","Tema Metropolitan","Achimota","Kokomlemle","Amrahia","Lapaz","Spintex","Madina","Dansoman","Circle","Kasoa","Pokuase","Airport Residential Area","Weija","Alajo","Darkuman","Ablekuma","Ga South Municipal","Kwashieman","Haatso","North Legon","Santa Maria","Roman Ridge","Dodowa","Nima","Apenkwa","Chorkor","SSNIT Flats","Sukura","Sempe New Town","Zoti Area","Osu","Lartebiokorshie","South Shiashie","South La","Anyaa","Abokobi","Teshie","Oyibi","Okponglo","Akweteyman","Dome","Ga West Municipal","Ga East Municipal","Abossey Okai","East Legon","Kaneshie","Accra New Town","Oyarifa","North Industrial Area","Awoshie","Ashaiman Municipal","Sowutuom","Adjiringanor","Asylum Down","Burma Camp","Ridge","Bubuashie","McCarthy Hill","Agbogbloshie","Ledzokuku-Krowor","Mamobi","Banana Inn","Nii Boi Town","Old Ashomang","Abofu","Dzorwulu","Odorkor","Cantonments","Ablemkpe","Mamprobi","Labadi","Kotobabi","Taifa-Burkina","Ofankor","Ashaley Botwe","Nungua","Labone","Tesano","Gbawe","Ashomang Estate","Korle Gonno","Mataheko","West Legon","Agbogba","Tantra Hills","Dworwulu","Ningo-Prampram","Okaishie","Avenor Area","James Town","Little Legon","Danfa","Sege","Other town / area"],"North East":["Nalerigu","Walewale","Gambaga","Bunkpurugu","Other town / area"],"Northern":["Tamale","Yendi","Savelugu","Tolon","Bimbilla","Gushegu","Other town / area"],"Oti":["Dambai","Jasikan","Kadjebi","Nkwanta","Kpassa","Other town / area"],"Savannah":["Damongo","Bole","Salaga","Sawla","Buipe","Other town / area"],"Upper East":["Bolgatanga","Bawku","Navrongo","Zebilla","Paga","Bongo","Other town / area"],"Upper West":["Wa","Lawra","Tumu","Jirapa","Nandom","Other town / area"],"Volta":["Ho","Hohoe","Keta","Aflao","Anloga","Kpando","Sogakope","Denu","Other town / area"],"Western":["Sekondi-Takoradi","Takoradi","Tarkwa","Axim","Bogoso","Prestea","Shama","Other town / area"],"Western North":["Sefwi Wiawso","Bibiani","Enchi","Juaboso","Dadieso","Other town / area"]};
-
-function fillSelect(select,items,placeholder){
-  select.innerHTML="";
-  const first=document.createElement("option");first.value="";first.textContent=placeholder;select.appendChild(first);
-  items.forEach(value=>{const option=document.createElement("option");option.value=value;option.textContent=value;select.appendChild(option);});
-}
+function fillSelect(select,items,placeholder){select.innerHTML="";const first=document.createElement("option");first.value="";first.textContent=placeholder;select.appendChild(first);items.forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;select.appendChild(o);});}
 fillSelect(regionSelect,Object.keys(regionTowns),"Choose a region");
-regionSelect.addEventListener("change",()=>{
-  fillSelect(townSelect,regionTowns[regionSelect.value]||[],"Choose a town / area");
-  townSelect.disabled=!regionSelect.value;otherTownWrap.classList.add("hidden");otherTownInput.required=false;otherTownInput.value="";
-});
-townSelect.addEventListener("change",()=>{
-  const other=townSelect.value==="Other town / area";
-  otherTownWrap.classList.toggle("hidden",!other);otherTownInput.required=other;
-});
-
-function addField(label,type="text",options=null,placeholder="",required=false,full=false){
-  const wrap=document.createElement("div");if(full)wrap.className="full";
-  const lab=document.createElement("label"),id="agri-"+Math.random().toString(36).slice(2,10);
-  lab.htmlFor=id;lab.textContent=label+(required?" *":"");wrap.appendChild(lab);
-  let element;
-  if(type==="select"){
-    element=document.createElement("select");
-    // Standardise every dynamic subcategory dropdown with an Others choice.
-    const cleaned=(options||[]).filter(value=>!/^other(?:\b|\s)/i.test(value));
-    cleaned.push("Others");fillSelect(element,cleaned,placeholder||"Choose an option");
-  }else{
-    element=document.createElement("input");element.type=type;element.placeholder=placeholder||"Enter "+label.toLowerCase();
-    if(type==="number"){element.min="0";element.step="any";}
-  }
-  element.id=id;element.dataset.label=label;element.required=required;wrap.appendChild(element);
-  if(type==="select"){
-    const otherWrap=document.createElement("div");otherWrap.className="full hidden";
-    const otherLabel=document.createElement("label"),otherInput=document.createElement("input");
-    const otherId=id+"-other";otherLabel.htmlFor=otherId;otherLabel.textContent="Please specify "+label.toLowerCase()+" *";
-    otherInput.type="text";otherInput.id=otherId;otherInput.dataset.label="Specified "+label.toLowerCase();
-    otherInput.placeholder="Enter your "+label.toLowerCase();otherInput.required=false;
-    otherWrap.append(otherLabel,otherInput);wrap.appendChild(otherWrap);
-    element.addEventListener("change",()=>{
-      const show=element.value==="Others";otherWrap.classList.toggle("hidden",!show);otherInput.required=show;
-      if(!show)otherInput.value="";
-    });
-  }
-  dynamic.appendChild(wrap);return element;
-}
-
-function addCategoryFields(){
-  dynamic.innerHTML="";const selectedCategory=category.value,selectedPurpose=purpose.value;
-  if(!selectedCategory||!selectedPurpose)return;
-  const add=(...args)=>addField(...args),sale=selectedPurpose==="For sale",wanted=selectedPurpose==="Wanted",service=selectedPurpose==="Service offered";
-  const choices={"Farm Produce & Vegetables":["Vegetables","Fruits","Root & tuber crops","Fresh herbs","Other produce"],"Grains & Foodstuff":["Maize","Rice","Beans & legumes","Millet / sorghum","Cassava / gari","Yam","Other foodstuff"],"Farm Inputs & Equipment":["Seeds & seedlings","Fertilizer","Pesticides / agrochemicals","Farm tools","Irrigation equipment","Other farm input"],"Poultry & Eggs":["Live chicken","Broiler","Layer","Eggs","Day-old chicks","Poultry feed","Other poultry product"],"Fish & Seafood":["Fresh fish","Frozen fish","Smoked fish","Dried fish","Seafood","Fish feed","Other"],"Livestock & Animal Products":["Cattle","Goats","Sheep","Pigs","Rabbits","Animal feed","Meat / animal products","Other"],"Processed Foods & Ingredients":["Cooking oil","Spices & seasonings","Flour","Canned / packaged foods","Beverages","Food ingredients","Other"],"Farms & Agricultural Services":["Farm management","Land preparation","Ploughing / tractor service","Planting / harvesting","Irrigation service","Agro transport","Other agricultural service"]};
-  add("Product / service type","select",choices[selectedCategory],"Choose type",true);
-  if(service){
-    add("Service name","text",null,"e.g. Tractor ploughing service",true);
-    add("Service rate (GH₵)","number",null,"Enter rate or starting price",true);
-    add("Service coverage","text",null,"Areas you serve",true);
-  }else{
-    add("Product name","text",null,"e.g. Fresh tomatoes, maize, eggs",true);
-    if(sale)add("Price (GH₵)","number",null,"Enter selling price",true);
-    else add("Maximum budget (GH₵)","number",null,"Enter your budget",true);
-    add("Unit / package","select",["Per kg","Per bag","Per crate","Per basket","Per bunch","Per piece","Per bird / animal","Per box","Bulk / wholesale","Other"],"Choose unit",true);
-    add("Quantity available","number",null,"e.g. 10",!wanted);
-    if(["Farm Produce & Vegetables","Fish & Seafood","Poultry & Eggs","Livestock & Animal Products"].includes(selectedCategory))
-      add("Freshness / product state","select",["Fresh","Frozen","Live","Smoked","Dried","Processed","Not applicable","Other"],"Choose state");
-  }
-  if(selectedCategory==="Farm Inputs & Equipment"||selectedCategory==="Farms & Agricultural Services")
-    add("Brand / equipment details","text",null,"Brand, model or other details");
-  add("Harvest / expiry date","date",null,"",false);
-  const note=document.createElement("p");note.className="small-note full";
-  note.textContent="If you choose Others in a dropdown, a box will appear so you can specify the item. Add further details in the description below.";
-  dynamic.appendChild(note);
-  updateDeliveryVisibility();
-}
-category.addEventListener("change",addCategoryFields);
-purpose.addEventListener("change",()=>{addCategoryFields();updateDeliveryVisibility();});
-
-function updateDeliveryVisibility(){
-  const show=purpose.value==="For sale";
-  deliverySection.classList.toggle("hidden",!show);
-  if(!show){
-    document.querySelectorAll('input[name="delivery-option"]').forEach(input=>input.checked=false);
-    deliveryFeeInput.value="";deliveryFeeInput.required=false;deliveryFeeWrap.classList.add("hidden");
-  }
-}
-document.querySelectorAll('input[name="delivery-option"]').forEach(input=>input.addEventListener("change",()=>{
-  const yes=document.querySelector('input[name="delivery-option"]:checked')?.value==="Yes";
-  deliveryFeeWrap.classList.toggle("hidden",!yes);deliveryFeeInput.required=yes;
-  if(!yes)deliveryFeeInput.value="";
-}));
-
-function say(text,kind,technicalDetail=""){
-  message.replaceChildren();
-  const paragraph=document.createElement("p");paragraph.textContent=text;message.appendChild(paragraph);
-  if(technicalDetail){
-    const details=document.createElement("details"),summary=document.createElement("summary"),code=document.createElement("code");
-    summary.textContent="Technical details (for support)";code.textContent=technicalDetail;
-    details.append(summary,code);message.appendChild(details);
-  }
-  message.className="message show "+kind;message.scrollIntoView({behavior:"smooth",block:"center"});
-}
-function clearMsg(){message.replaceChildren();message.className="message";}
-function friendlyPublishError(error,stage){
-  const raw=String(error?.message||error||"Unknown error"),lower=raw.toLowerCase(),code=String(error?.code||"");
-  if(lower.includes("invalid refresh token")||lower.includes("refresh_token_not_found")||lower.includes("jwt expired")||lower.includes("auth session missing")||lower.includes("session_not_found"))
-    return "Your OGARS login session has expired or could not be found. Open your OGARS account in another tab, sign in again, then return to this form and publish again. Your advert details on this page have not been cleared.";
-  if(lower.includes("failed to fetch")||lower.includes("networkerror")||lower.includes("network request failed")||lower.includes("load failed"))
-    return "We could not reach OGARS Market. Check your internet connection, switch to a stable network and try publishing again. Keep this page open so you do not lose your advert details.";
-  if(lower.includes("row-level security")||lower.includes("permission denied")||code==="42501"||lower.includes("not allowed")||lower.includes("unauthorized"))
-    return stage==="photo upload"?"Your account is not currently allowed to upload photos. Please sign in again. If the problem continues, contact OGARS support and mention that photo-upload permission needs checking.":"Your account is not currently allowed to publish this advert. Please sign in again. If the problem continues, contact OGARS support and ask for the discover_listings publishing permission to be checked.";
-  if(stage==="photo upload"&&(lower.includes("bucket")||lower.includes("not found")))
-    return "OGARS could not find the photo storage location. Your advert has not been published. Please contact OGARS support and report a photo-storage configuration problem.";
-  if(stage==="photo upload"&&(lower.includes("too large")||lower.includes("payload too large")||lower.includes("413")))
-    return "A photo is too large to upload. Choose a smaller image or reduce its size, then try again.";
-  if(stage==="photo upload")
-    return "One of your photos could not be uploaded. Check that it is a JPG, PNG or WebP image and that each original photo is no larger than 10 MB. Check your connection and try again.";
-  if(lower.includes("duplicate key")||code==="23505")
-    return "This advert appears to match a record that already exists. Please check My Adverts before submitting again. If you cannot find it, contact OGARS support to avoid creating duplicates.";
-  if(lower.includes("null value")||lower.includes("not-null constraint")||lower.includes("does not exist")||lower.includes("schema cache")||code.startsWith("PGRST"))
-    return "OGARS could not save one of the advert details because the listing data or database setup did not match. Your advert has not been confirmed as published. Please contact OGARS support with the technical details below.";
-  if(stage==="saving advert")
-    return "Your photos may have uploaded, but OGARS could not confirm that the advert was saved. Do not keep tapping Publish. Check My Adverts first; if it is not there, try again or contact OGARS support.";
-  return "OGARS could not complete publishing. Check that all required fields are filled in, confirm your internet connection and try again. If it still fails, contact support with the technical details below.";
-}
-
+regionSelect.addEventListener("change",()=>{fillSelect(townSelect,regionTowns[regionSelect.value]||[],"Choose a town / area");townSelect.disabled=!regionSelect.value;otherTownWrap.classList.add("hidden");otherTownInput.required=false;});
+townSelect.addEventListener("change",()=>{const other=townSelect.value==="Other town / area";otherTownWrap.classList.toggle("hidden",!other);otherTownInput.required=other;});
+function addField(label,type="text",options=null,placeholder="",required=false,full=false){const wrap=document.createElement("div");if(full)wrap.className="full";const lab=document.createElement("label"),id="agri-"+Math.random().toString(36).slice(2,10);lab.htmlFor=id;lab.append(document.createTextNode(label+(required?" ":"")));if(required){const star=document.createElement("span");star.className="required-star";star.textContent="*";lab.append(star);}wrap.appendChild(lab);let el;if(type==="select"){el=document.createElement("select");fillSelect(el,options||[],placeholder||"Choose an option");}else{el=document.createElement("input");el.type=type;el.placeholder=placeholder||"Enter "+label.toLowerCase();if(type==="number"){el.min="0";el.step="any";}}el.id=id;el.dataset.label=label;el.required=required;wrap.appendChild(el);dynamic.appendChild(wrap);return el;}
+function addCategoryFields(){dynamic.innerHTML="";const c=category.value,p=purpose.value;if(!c||!p)return;const add=(...args)=>addField(...args),sale=p==="For sale",wanted=p==="Wanted",service=p==="Service offered";
+const choices={"Farm Produce & Vegetables":["Vegetables","Fruits","Root & tuber crops","Fresh herbs","Other produce","Others"],"Grains & Foodstuff":["Maize","Rice","Beans & legumes","Millet / sorghum","Cassava / gari","Yam","Other foodstuff","Others"],"Farm Inputs & Equipment":["Seeds & seedlings","Fertilizer","Pesticides / agrochemicals","Farm tools","Irrigation equipment","Other farm input","Others"],"Poultry & Eggs":["Live chicken","Broiler","Layer","Eggs","Day-old chicks","Poultry feed","Other poultry product","Others"],"Fish & Seafood":["Fresh fish","Frozen fish","Smoked fish","Dried fish","Seafood","Fish feed","Other","Others"],"Livestock & Animal Products":["Cattle","Goats","Sheep","Pigs","Rabbits","Animal feed","Meat / animal products","Other","Others"],"Processed Foods & Ingredients":["Cooking oil","Spices & seasonings","Flour","Canned / packaged foods","Beverages","Food ingredients","Other","Others"],"Farms & Agricultural Services":["Farm management","Land preparation","Ploughing / tractor service","Planting / harvesting","Irrigation service","Agro transport","Other agricultural service","Others"]};
+const type=add("Product / service type","select",choices[c],"Choose type",true);const custom=add("Specify other product / service","text",null,"Please describe the product or service",false,true);custom.closest("div").classList.add("hidden");type.addEventListener("change",()=>{const show=type.value==="Others"||type.value.startsWith("Other");custom.closest("div").classList.toggle("hidden",!show);custom.required=show;});
+if(service){add("Service name","text",null,"e.g. Tractor ploughing service",true);add("Service coverage","text",null,"Areas you serve",true);add("Minimum service price (GH₵)","number",null,"e.g. 10",true);add("Maximum service price (GH₵)","number",null,"e.g. 60",false);}
+else{add("Product name","text",null,"e.g. Fresh tomatoes, maize, eggs",true);if(sale){add("Minimum price (GH₵)","number",null,"e.g. 10",true);add("Maximum price (GH₵)","number",null,"e.g. 60",false);}else add("Maximum budget (GH₵)","number",null,"Enter your budget",true);add("Unit / package","select",["Per kg","Per bag","Per crate","Per basket","Per bunch","Per piece","Per bird / animal","Per box","Bulk / wholesale","Other","Others"],"Choose unit",true);add("Quantity available","number",null,"e.g. 10",!wanted);if(["Farm Produce & Vegetables","Fish & Seafood","Poultry & Eggs","Livestock & Animal Products"].includes(c))add("Freshness / product state","select",["Fresh","Frozen","Live","Smoked","Dried","Processed","Not applicable","Other","Others"],"Choose state");}
+if(c==="Farm Inputs & Equipment"||c==="Farms & Agricultural Services")add("Brand / equipment details","text",null,"Brand, model or other details");add("Harvest / expiry date","date",null,"",false);
+const note=document.createElement("p");note.className="small-note full";note.textContent="Only relevant fields are shown. Add further details in the description below.";dynamic.appendChild(note);}
+category.addEventListener("change",addCategoryFields);purpose.addEventListener("change",addCategoryFields);
+function say(text,kind){message.textContent=text;message.className="message show "+kind;message.scrollIntoView({behavior:"smooth",block:"center"});}function clearMsg(){message.textContent="";message.className="message";}
 function canvasBlob(canvas,type,quality){return new Promise(resolve=>canvas.toBlob(resolve,type,quality));}
-async function compressPhoto(file){
-  try{
-    let bitmap;
-    if("createImageBitmap" in window)bitmap=await createImageBitmap(file);
-    else bitmap=await new Promise((resolve,reject)=>{const image=new Image(),url=URL.createObjectURL(file);image.onload=()=>{URL.revokeObjectURL(url);resolve(image);};image.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("This image format could not be opened."));};image.src=url;});
-    const maxSide=1600,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement("canvas");
-    canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-    const context=canvas.getContext("2d");if(!context)throw new Error("Image processing is unavailable in this browser.");
-    context.fillStyle="#fff";context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(bitmap,0,0,canvas.width,canvas.height);if(bitmap.close)bitmap.close();
-    let blob=await canvasBlob(canvas,"image/jpeg",.82);if(!blob)throw new Error("The selected photo could not be processed.");
-    if(blob.size>2.5*1024*1024){const smaller=await canvasBlob(canvas,"image/jpeg",.68);if(smaller&&smaller.size<blob.size)blob=smaller;}
-    return new File([blob],file.name.replace(/\.[^.]+$/,"" )+".jpg",{type:"image/jpeg",lastModified:Date.now()});
-  }catch(error){console.warn("Photo compression skipped:",error);return file;}
-}
-photoInput.addEventListener("change",async()=>{
-  const picked=Array.from(photoInput.files||[]);photoInput.value="";if(!picked.length)return;
-  const accepted=picked.filter(file=>file.type.startsWith("image/")&&file.size<=10*1024*1024),rejected=picked.filter(file=>!file.type.startsWith("image/")||file.size>10*1024*1024);
-  if(rejected.length)say(rejected.length+" file(s) were not added. Choose image files no larger than 10 MB each.","error");
-  if(!accepted.length)return;
-  photoCount.textContent="Optimizing "+accepted.length+" photo(s)...";photoInput.disabled=true;
-  try{for(const file of accepted)selectedPhotos.push(await compressPhoto(file));drawPreviews();if(!rejected.length)clearMsg();}
-  catch(error){say("A selected photo could not be prepared. Try choosing the image again.","error",error.message);}
-  finally{photoInput.disabled=false;}
+async function compressPhoto(file){try{let bitmap;if("createImageBitmap"in window)bitmap=await createImageBitmap(file);else bitmap=await new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{URL.revokeObjectURL(url);resolve(img);};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("This image format could not be opened."));};img.src=url;});const maxSide=1600,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);if(bitmap.close)bitmap.close();let blob=await canvasBlob(canvas,"image/jpeg",.82);if(!blob)return file;if(blob.size>2.5*1024*1024){const smaller=await canvasBlob(canvas,"image/jpeg",.68);if(smaller&&smaller.size<blob.size)blob=smaller;}return new File([blob],file.name.replace(/\.[^.]+$/,"")+".jpg",{type:"image/jpeg",lastModified:Date.now()});}catch(err){console.warn("Photo compression skipped:",err);return file;}}
+photoInput.addEventListener("change",async()=>{const picked=Array.from(photoInput.files||[]);photoInput.value="";if(!picked.length)return;const accepted=picked.filter(f=>f.type.startsWith("image/")&&f.size<=10*1024*1024),rejected=picked.filter(f=>!f.type.startsWith("image/")||f.size>10*1024*1024);if(rejected.length)say(rejected.length+" file(s) skipped. Choose image files no larger than 10 MB each.","error");if(!accepted.length)return;photoCount.textContent="Optimizing "+accepted.length+" photo(s)...";for(const file of accepted)selectedPhotos.push(await compressPhoto(file));if(!rejected.length)clearMsg();drawPreviews();});
+function drawPreviews(){preview.innerHTML="";photoCount.textContent=selectedPhotos.length?selectedPhotos.length+" photo(s) ready to upload. You can add more or remove any photo.":"No photos selected yet.";selectedPhotos.forEach((file,i)=>{const reader=new FileReader();reader.onload=e=>{const box=document.createElement("div");box.className="preview";const img=document.createElement("img");img.src=e.target.result;img.alt="Photo preview";const b=document.createElement("button");b.type="button";b.className="remove";b.textContent="×";b.setAttribute("aria-label","Remove photo");b.onclick=()=>{selectedPhotos.splice(i,1);drawPreviews();};box.append(img,b);preview.appendChild(box);};reader.readAsDataURL(file);});}
+
+form.addEventListener("submit",async e=>{
+ e.preventDefault();if(submit.disabled)return;clearMsg();progressNote.classList.add("hidden");
+ document.querySelectorAll(".field-error").forEach(el=>el.classList.remove("field-error"));
+ if(!form.reportValidity()){const bad=form.querySelector(":invalid");if(bad){bad.classList.add("field-error");bad.scrollIntoView({behavior:"smooth",block:"center"});}say("Please complete the required fields marked with a red * before publishing.","error");return;}
+ const minPrice=dynamic.querySelector('input[data-label^="Minimum "][type="number"]'),maxPrice=dynamic.querySelector('input[data-label^="Maximum "][type="number"]');
+ if(minPrice&&maxPrice&&minPrice.value&&maxPrice.value&&Number(maxPrice.value)<Number(minPrice.value)){maxPrice.classList.add("field-error");maxPrice.focus();say("The maximum price must be equal to or higher than the minimum price.","error");return;}
+ if(deliverySelect.value==="Yes"&&deliveryFee.value&&Number(deliveryFee.value)<0){say("Enter a valid delivery amount of zero or more.","error");deliveryFee.focus();return;}
+ submit.disabled=true;submit.textContent="Publishing...";progressNote.classList.remove("hidden");
+ const progress=t=>{progressNote.textContent=t;};
+ try{
+  progress("Checking your OGARS login session...");
+  const {data:sessionData,error:sessionError}=await client.auth.getSession();if(sessionError)throw new Error("Login session check failed: "+sessionError.message);
+  let user=sessionData.session?.user||null;if(!user){const {data:userData,error:userError}=await client.auth.getUser();if(userError)throw new Error("We couldn't verify your login: "+userError.message);user=userData.user||null;}
+  if(!user)throw new Error("Your login session has expired. Sign in to your OGARS account, return to this form and publish again.");
+  const title=$("title").value.trim(),region=regionSelect.value,town=townSelect.value==="Other town / area"?otherTownInput.value.trim():townSelect.value,specific=$("specific-location").value.trim(),location=[town,region,specific].filter(Boolean).join(", ");
+  const details=["Agriculture & Food category: "+category.value,"Advert purpose: "+purpose.value,"Region: "+region,"Town / area: "+town];if(specific)details.push("Specific location: "+specific);
+  dynamic.querySelectorAll("input,select").forEach(el=>{if(el.value.trim())details.push(el.dataset.label+": "+el.value.trim());});
+  if(salePriceText()){details.push("Price: "+salePriceText());}
+  details.push("Delivery available: "+deliverySelect.value);if(deliverySelect.value==="Yes"){details.push("Delivery amount: GH₵"+(deliveryFee.value.trim()||"To be agreed"));details.push("Delivery amount negotiable: "+deliveryNegotiable.value);}
+  const description=[$("description").value.trim(),details.join("\n\n")].filter(Boolean).join("\n\n"),phone=$("phone").value.trim(),whatsapp=$("whatsapp").value.trim(),website=$("website").value.trim(),photoUrls=[];
+  if(selectedPhotos.length){for(let i=0;i<selectedPhotos.length;i++){const file=selectedPhotos[i];progress("Uploading photo "+(i+1)+" of "+selectedPhotos.length+"...");const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"-"),path=user.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,9)+"-"+safe;const {error}=await client.storage.from("discover-photos").upload(path,file,{upsert:false,contentType:file.type||"image/jpeg"});if(error)throw new Error("Photo "+(i+1)+" could not be uploaded. "+(error.message||"Check your connection and photo storage permissions."));const {data}=client.storage.from("discover-photos").getPublicUrl(path);if(!data?.publicUrl)throw new Error("Photo "+(i+1)+" uploaded, but its public URL could not be created. Check the discover-photos bucket settings.");photoUrls.push(data.publicUrl);}}
+  progress("Saving your advert to OGARS Market...");
+  const listing={user_id:user.id,title,listing_type:"Agriculture & Food",location:location||null,description:description||null,phone:phone||null,whatsapp:whatsapp||null,website:website||null,event_date:null,event_time:null,photo_urls:photoUrls.length?photoUrls.join(","):null,featured:false,available:true};
+  const {error:insertError}=await client.from("discover_listings").insert([listing]);
+  if(insertError)throw new Error("OGARS database rejected the advert: "+insertError.message+". Check that the required columns and insert permissions on discover_listings are correct.");
+  form.reset();selectedPhotos=[];preview.innerHTML="";photoCount.textContent="No photos selected yet.";townSelect.disabled=true;fillSelect(townSelect,[],"Choose a region first");otherTownWrap.classList.add("hidden");otherTownInput.required=false;dynamic.innerHTML="";deliveryWrap.classList.add("hidden");progressNote.classList.add("hidden");say("Your Agriculture & Food advert has been published successfully!","success");window.scrollTo({top:0,behavior:"smooth"});
+ }catch(err){console.error("OGARS Agriculture & Food advert error:",err);progressNote.classList.add("hidden");say("Your advert was not published. Reason: "+(err?.message||"An unexpected error occurred.")+". Please correct the issue and try again. If this continues, contact OGARS support.","error");}
+ finally{submit.disabled=false;submit.textContent="Publish advert";}
 });
-function drawPreviews(){
-  preview.innerHTML="";photoCount.textContent=selectedPhotos.length?selectedPhotos.length+" photo(s) ready to upload. You can add more or remove any photo.":"No photos selected yet.";
-  selectedPhotos.forEach((file,index)=>{const reader=new FileReader();reader.onload=event=>{const box=document.createElement("div");box.className="preview";const image=document.createElement("img");image.src=event.target.result;image.alt="Photo preview";const remove=document.createElement("button");remove.type="button";remove.className="remove";remove.textContent="×";remove.setAttribute("aria-label","Remove photo");remove.onclick=()=>{selectedPhotos.splice(index,1);drawPreviews();};box.append(image,remove);preview.appendChild(box);};reader.onerror=()=>say("One photo preview could not be displayed. Please choose it again.","error");reader.readAsDataURL(file);});
-}
-
-form.addEventListener("submit",async event=>{
-  event.preventDefault();if(submit.disabled)return;clearMsg();
-  if(!category.value||!purpose.value||!$("title").value.trim()||!regionSelect.value||!townSelect.value||(townSelect.value==="Other town / area"&&!otherTownInput.value.trim())){
-    say("Please choose a category, advert purpose, title, region and town or area. If you selected Other town / area, please type the town name.","error");return;
-  }
-  if(!form.reportValidity())return;
-  if(purpose.value==="For sale"){
-    const delivery=document.querySelector('input[name="delivery-option"]:checked');
-    if(!delivery){say("Please tell customers whether you offer delivery by selecting Yes or No.","error");deliverySection.scrollIntoView({behavior:"smooth",block:"center"});return;}
-    if(delivery.value==="Yes"&&(deliveryFeeInput.value===""||!Number.isFinite(Number(deliveryFeeInput.value))||Number(deliveryFeeInput.value)<0)){
-      say("Please enter a valid delivery fee. Enter 0 if delivery is free.","error");deliveryFeeInput.focus();return;
-    }
-  }
-
-  submit.disabled=true;submit.textContent="Publishing...";photoInput.disabled=true;
-  let stage="checking your login",user=null;const uploadedPaths=[];
-  try{
-    const {data:sessionData,error:sessionError}=await client.auth.getSession();
-    if(sessionError)throw sessionError;
-    user=sessionData.session?.user||null;
-    if(!user){
-      const {data:userData,error:userError}=await client.auth.getUser();
-      if(userError)throw userError;user=userData.user||null;
-    }
-    if(!user){
-      say("You are not signed in to OGARS Market. Open your account page in another tab, sign in, then return to this form and tap Publish advert again. Your entries have not been cleared.","error");
-      return;
-    }
-
-    const title=$("title").value.trim(),region=regionSelect.value;
-    const town=townSelect.value==="Other town / area"?otherTownInput.value.trim():townSelect.value;
-    const specific=$("specific-location").value.trim(),location=[town,region,specific].filter(Boolean).join(", ");
-    const details=["Agriculture & Food category: "+category.value,"Advert purpose: "+purpose.value,"Region: "+region,"Town / area: "+town];
-    if(specific)details.push("Specific location: "+specific);
-    dynamic.querySelectorAll("input,select").forEach(element=>{if(element.value.trim())details.push((element.dataset.label||"Additional detail")+": "+element.value.trim());});
-    if(purpose.value==="For sale"){
-      const delivery=document.querySelector('input[name="delivery-option"]:checked').value;
-      details.push("Delivery available: "+delivery);
-      if(delivery==="Yes")details.push("Delivery fee (GH₵): "+Number(deliveryFeeInput.value).toFixed(2));
-    }
-    const description=[$("description").value.trim(),details.join("\n\n")].filter(Boolean).join("\n\n");
-    const phone=$("phone").value.trim(),whatsapp=$("whatsapp").value.trim(),website=$("website").value.trim(),photoUrls=[];
-
-    stage="photo upload";
-    for(let index=0;index<selectedPhotos.length;index++){
-      const file=selectedPhotos[index];
-      const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
-      const path=user.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,9)+"-"+safe;
-      const {error:uploadError}=await client.storage.from("discover-photos").upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type||"image/jpeg"});
-      if(uploadError)throw uploadError;
-      uploadedPaths.push(path);
-      const {data:publicData}=client.storage.from("discover-photos").getPublicUrl(path);
-      if(!publicData?.publicUrl)throw new Error("The photo uploaded, but OGARS could not create its public image link.");
-      photoUrls.push(publicData.publicUrl);
-      photoCount.textContent="Uploaded "+(index+1)+" of "+selectedPhotos.length+" photo(s)...";
-    }
-
-    stage="saving advert";
-    const listing={user_id:user.id,title,listing_type:"Agriculture & Food",location:location||null,description:description||null,phone:phone||null,whatsapp:whatsapp||null,website:website||null,event_date:null,event_time:null,photo_urls:photoUrls.length?photoUrls.join(","):null,featured:false,available:true};
-    const {error:insertError}=await client.from("discover_listings").insert([listing]);
-    if(insertError)throw insertError;
-
-    form.reset();selectedPhotos=[];preview.innerHTML="";photoCount.textContent="No photos selected yet.";
-    townSelect.disabled=true;fillSelect(townSelect,[],"Choose a region first");otherTownWrap.classList.add("hidden");otherTownInput.required=false;dynamic.innerHTML="";
-    deliverySection.classList.add("hidden");deliveryFeeWrap.classList.add("hidden");deliveryFeeInput.required=false;
-    say("Your Agriculture & Food advert has been published successfully. You can view it under My Adverts.","success");window.scrollTo({top:0,behavior:"smooth"});
-  }catch(error){
-    console.error("OGARS Agriculture & Food publishing failure",{stage,error});
-    if(uploadedPaths.length){
-      try{const {error:cleanupError}=await client.storage.from("discover-photos").remove(uploadedPaths);if(cleanupError)console.warn("Could not clean up uploaded photos:",cleanupError);}
-      catch(cleanupError){console.warn("Photo cleanup attempt failed:",cleanupError);}
-    }
-    say(friendlyPublishError(error,stage),"error",String(error?.message||error));
-  }finally{
-    submit.disabled=false;submit.textContent="Publish advert";photoInput.disabled=false;
-  }
-});
+function salePriceText(){const nums=Array.from(dynamic.querySelectorAll('input[type="number"]'));const min=nums.find(el=>el.dataset.label&&el.dataset.label.startsWith("Minimum "));const max=nums.find(el=>el.dataset.label&&el.dataset.label.startsWith("Maximum "));if(!min||!min.value)return "";return "GH₵"+Number(min.value).toLocaleString("en-GH")+(max&&max.value?" – GH₵"+Number(max.value).toLocaleString("en-GH"):"");}
 </script></body></html>
