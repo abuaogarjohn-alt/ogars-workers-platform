@@ -11,7 +11,7 @@ button,input,select,textarea{font:inherit}.header{background:linear-gradient(115
 .brand-copy h1{font-size:clamp(22px,5vw,30px);line-height:1.05;margin:0;font-weight:800}.brand-copy p{margin:6px 0 0;color:#f0e8ff;font-size:14px}
 .container{max-width:760px;padding:22px 15px 38px;margin:0 auto}.card{background:#fff;border:1px solid #e8ddff;border-radius:21px;padding:clamp(18px,4vw,28px);box-shadow:0 5px 18px rgba(70,39,130,.08)}
 .intro,.help,.hint,.small-note{color:var(--muted);font-size:13px}.step{color:var(--purple);font-size:12px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px}
-h2{font-size:21px;margin:0 0 5px}label{display:block;font-size:14px;font-weight:700;margin:17px 0 7px}
+h2{font-size:21px;margin:0 0 5px}label{display:block;font-size:14px;font-weight:700;margin:17px 0 7px}.required-star{color:#dc2626;font-weight:800}
 .optional{font-size:12px;font-weight:normal;color:var(--muted)}input,select,textarea{width:100%;padding:12px 14px;border:1.5px solid #d8d0e2;border-radius:12px;background:#fff;color:var(--navy);min-height:48px;max-width:100%}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 3px #542b9a1f}textarea{min-height:110px}
 .category{background:#f8f5ff;border-color:#bda8e6;font-weight:bold}.divider{border-top:1px solid var(--border);margin-top:24px;padding-top:20px}
@@ -30,23 +30,26 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple);
 <p class="intro">Advertise clothing, shoes, bags, jewellery, cosmetics, hair products, skincare items and salon or beauty services.</p>
 <form id="advertise-form">
 <p class="step">Step 1 of 3</p><h2>Choose your category</h2><p class="help">Select the same category names customers see on the OGARS homepage.</p>
-<label for="listing-type">Category *</label><select id="listing-type" class="category" required>
+<label for="listing-type">Category <span class="required-star">*</span></label><select id="listing-type" class="category" required>
 <option value="">Choose a category</option><option>Clothing &amp; Fashion</option><option>Shoes &amp; Footwear</option><option>Bags &amp; Accessories</option><option>Jewellery &amp; Watches</option><option>Makeup &amp; Cosmetics</option><option>Hair &amp; Wigs</option><option>Skincare &amp; Fragrance</option><option>Salons &amp; Beauty Services</option>
 </select>
-<label for="advert-purpose">Advert purpose *</label><select id="advert-purpose" required><option value="">Choose purpose</option><option>For sale</option><option>Wanted</option><option>Service offered</option></select>
+<label for="advert-purpose">Advert purpose <span class="required-star">*</span></label><select id="advert-purpose" required><option value="">Choose purpose</option><option>For sale</option><option>Wanted</option><option>Service offered</option></select>
 <div class="divider"><p class="step">Step 2 of 3</p><h2>Advert details</h2><p class="help">Tell customers what you are offering.</p></div>
-<label for="title">Advert title *</label><input id="title" maxlength="100" placeholder="e.g. Elegant dress available for sale" required>
-<div class="grid" id="ghana-location-fields"><div><label for="region">Region in Ghana *</label><select id="region" required><option value="">Choose a region</option></select></div><div><label for="town">Town / area *</label><select id="town" required disabled><option value="">Choose a region first</option></select></div>
-<div id="other-town-wrap" class="full hidden"><label for="other-town">Enter town / area *</label><input id="other-town" placeholder="Enter town or area"></div>
+<label for="title">Advert title <span class="required-star">*</span></label><input id="title" maxlength="100" placeholder="e.g. Elegant dress available for sale" required>
+<div class="grid" id="ghana-location-fields"><div><label for="region">Region in Ghana <span class="required-star">*</span></label><select id="region" required><option value="">Choose a region</option></select></div><div><label for="town">Town / area <span class="required-star">*</span></label><select id="town" required disabled><option value="">Choose a region first</option></select></div>
+<div id="other-town-wrap" class="full hidden"><label for="other-town">Enter town / area <span class="required-star">*</span></label><input id="other-town" placeholder="Enter town or area"></div>
 <div class="full"><label for="specific-location">Specific location / landmark <span class="optional">(optional)</span></label><input id="specific-location" placeholder="e.g. Near Achimota Market"></div></div>
 <div id="dynamic-fields" class="grid"></div>
-<label for="description">Description <span class="optional">(optional)</span></label><textarea id="description" placeholder="Describe the product, variety, quality, weight, quantity, freshness, packaging or service details..."></textarea>
-<div class="grid"><div><label for="phone">Phone number <span class="optional">(optional)</span></label><input id="phone" type="tel" placeholder="e.g. 0241234567"></div><div><label for="whatsapp">WhatsApp number <span class="optional">(optional)</span></label><input id="whatsapp" type="tel" placeholder="e.g. 0241234567"></div><div class="full"><label for="website">Website / social link <span class="optional">(optional)</span></label><input id="website" type="url" placeholder="https://example.com"></div></div>
-<div class="divider"><p class="step">Step 3 of 3</p><h2>Add photos</h2><p class="help">Clear photos help customers see your produce, goods, livestock or equipment.</p></div>
+<label for="description">Description <span class="optional">(optional)</span></label><textarea id="description" placeholder="Describe the style, size, material, brand, condition, quality or service details..."></textarea>
+<div class="grid"><div><label for="phone">Phone number <span class="required-star">*</span></label><input id="phone" type="tel" placeholder="e.g. 0241234567" required></div><div><label for="whatsapp">WhatsApp number <span class="optional">(optional)</span></label><input id="whatsapp" type="tel" placeholder="e.g. 0241234567"></div><div class="full"><label for="website">Website / social link <span class="optional">(optional)</span></label><input id="website" type="url" placeholder="https://example.com"></div></div>
+<div class="divider"><h2>Delivery information</h2><p class="help">Let customers know whether delivery is available.</p>
+<label for="delivery-available">Do you offer delivery? <span class="required-star">*</span></label><select id="delivery-available" required><option value="">Choose Yes or No</option><option value="Yes">Yes</option><option value="No">No</option></select>
+<div id="delivery-details" class="grid hidden"><div><label for="delivery-amount">Delivery amount (GH₵)</label><input id="delivery-amount" type="number" min="0" step="0.01" placeholder="Enter delivery amount"></div><div><label for="delivery-negotiable">Is delivery fee negotiable?</label><select id="delivery-negotiable"><option value="No">No</option><option value="Yes">Yes</option></select></div></div></div>
+<div class="divider"><p class="step">Step 3 of 3</p><h2>Add photos</h2><p class="help">Clear photos help customers see your fashion, beauty products or services.</p></div>
 <div class="photos"><label class="photo-button" for="listing-photos">＋ Add photos</label><input id="listing-photos" type="file" accept="image/*" multiple>
 <p class="hint"><strong>Select several photos at once</strong> or tap Add photos again to add more. Maximum original size: <strong>10 MB per photo</strong>. Larger photos will be rejected. OGARS automatically resizes and compresses accepted photos.</p>
 <p id="photo-count" class="small-note" aria-live="polite">No photos selected yet.</p><div id="preview-grid"></div></div>
-<div id="message" class="message" role="status" aria-live="polite"></div><button id="submit-button" class="submit" type="submit">Publish advert</button>
+<p class="small-note" style="margin-top:20px;color:#b42335;font-weight:700">Please ensure all fields marked with a red * are completed before publishing. Fields marked optional may be left blank.</p><div id="message" class="message" role="status" aria-live="polite"></div><button id="submit-button" class="submit" type="submit">Publish advert</button>
 </form><a class="bottomlink" href="advertise.html">← Back to all categories</a>
 </section></main><footer>© 2026 OGARS MARKET. Trusted people. Real opportunities.</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -112,13 +115,16 @@ const choices={
 "Hair & Wigs":["Human hair wigs","Synthetic wigs","Hair extensions","Braids","Hair bundles","Hair products","Other"],
 "Skincare & Fragrance":["Skincare products","Body lotion","Face care","Perfumes","Body sprays","Soaps & cleansers","Other"],
 "Salons & Beauty Services":["Hair styling","Barbing","Makeup artist","Nail services","Lash / brow services","Spa / skincare service","Other beauty service"]};
-add("Product / service type","select",choices[c],"Choose type",true);
+const typeField=add("Product / service type","select",choices[c],"Choose type",true);
+typeField.addEventListener("change",()=>{const old=dynamic.querySelector("[data-custom-type]");if(old)old.remove();if(typeField.value.toLowerCase().includes("other")){const wrap=document.createElement("div");wrap.className="full";wrap.dataset.customType="true";const lab=document.createElement("label");lab.textContent="Please specify the other type ";const star=document.createElement("span");star.className="required-star";star.textContent="*";lab.appendChild(star);const inp=document.createElement("input");inp.type="text";inp.placeholder="Enter the product or service type";inp.required=true;inp.id="custom-product-type";wrap.append(lab,inp);dynamic.insertBefore(wrap,dynamic.firstChild.nextSibling);}});
 if(service){add("Service name","text",null,"e.g. Bridal makeup or hair styling",true);add("Service price / rate (GH₵)","number",null,"Enter price or starting rate",true);add("Service location / coverage","text",null,"Areas you serve",true);}
-else {add("Product name","text",null,"e.g. Dress, handbag, wig or perfume",true);if(sale)add("Price (GH₵)","number",null,"Enter selling price",true);else add("Maximum budget (GH₵)","number",null,"Enter your budget",true);add("Condition","select",["Brand new","Used","Pre-owned","Refurbished","Other"],"Choose condition",true);add("Size","text",null,"e.g. Medium, UK 8, 40 inches");add("Colour","text",null,"Enter colour");add("Brand","text",null,"Enter brand");add("Quantity available","number",null,"e.g. 5",!wanted);}
+else {add("Product name","text",null,"e.g. Dress, handbag, wig or perfume",true);if(sale)add("Price (GH₵)","number",null,"Enter selling price",true);else add("Price / budget (GH₵)","number",null,"Enter your price or budget",true);add("Condition","select",["Brand new","Used","Pre-owned","Refurbished","Other"],"Choose condition",true);add("Size","text",null,"e.g. Medium, UK 8, 40 inches");add("Colour","text",null,"Enter colour");add("Brand","text",null,"Enter brand");add("Quantity available","number",null,"e.g. 5",!wanted);}
 if(c==="Salons & Beauty Services"&&!service)add("Suitable service / use","text",null,"Describe the use or styling details");
 if(!service)add("Warranty / return details","select",["No warranty / returns","Exchange available","Return accepted","Other"],"Choose option");
 const note=document.createElement("p");note.className="small-note full";note.textContent="Only relevant fields are shown. Add further details in the description below.";dynamic.appendChild(note);}
 category.addEventListener("change",addCategoryFields);purpose.addEventListener("change",addCategoryFields);
+$("delivery-available").addEventListener("change",()=>{const yes=$("delivery-available").value==="Yes";$("delivery-details").classList.toggle("hidden",!yes);$("delivery-amount").required=false;if(!yes){$("delivery-amount").value="";$("delivery-negotiable").value="No";}});
+
 function say(text,kind){message.textContent=text;message.className="message show "+kind;message.scrollIntoView({behavior:"smooth",block:"center"});}function clearMsg(){message.textContent="";message.className="message";}
 function canvasBlob(canvas,type,quality){return new Promise(resolve=>canvas.toBlob(resolve,type,quality));}
 async function compressPhoto(file){try{let bitmap;if("createImageBitmap"in window)bitmap=await createImageBitmap(file);else bitmap=await new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{URL.revokeObjectURL(url);resolve(img);};img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error("This image format could not be opened."));};img.src=url;});const maxSide=1600,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);if(bitmap.close)bitmap.close();let blob=await canvasBlob(canvas,"image/jpeg",.82);if(!blob)return file;if(blob.size>2.5*1024*1024){const smaller=await canvasBlob(canvas,"image/jpeg",.68);if(smaller&&smaller.size<blob.size)blob=smaller;}return new File([blob],file.name.replace(/\.[^.]+$/,"")+".jpg",{type:"image/jpeg",lastModified:Date.now()});}catch(err){console.warn("Photo compression skipped:",err);return file;}}
@@ -140,7 +146,7 @@ form.addEventListener("submit", async e => {
     !townSelect.value ||
     (townSelect.value === "Other town / area" && !otherTownInput.value.trim())
   ) {
-    say("Please select a category, advert purpose, title and Ghana region/town.", "error");
+    say("Please complete all required fields marked with a red *. This includes your phone number and delivery choice.", "error");
     return;
   }
 
@@ -201,6 +207,12 @@ form.addEventListener("submit", async e => {
 
     if (specific) {
       details.push("Specific location: " + specific);
+    }
+
+    details.push("Delivery available: " + $("delivery-available").value);
+    if ($("delivery-available").value === "Yes") {
+      if ($("delivery-amount").value.trim()) details.push("Delivery amount (GH₵): " + $("delivery-amount").value.trim());
+      details.push("Delivery fee negotiable: " + $("delivery-negotiable").value);
     }
 
     dynamic.querySelectorAll("input, select").forEach(el => {
