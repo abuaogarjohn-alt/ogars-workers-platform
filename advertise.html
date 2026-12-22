@@ -41,62 +41,27 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:5px 12px 22px
 </div></header>
 <main class="container">
   <section class="intro">
-    <h2>Advert Categories</h2>
-    <p class="subtitle">Tap a category to open its posting form.</p>
+    <h2>Choose an Advert Category</h2>
+    <p class="subtitle">Tap the dropdown below and select the category you want to advertise in.</p>
   </section>
-  <section class="category-grid" aria-label="Advert categories">
-<a class="category-card" href="post-vehicle.html">
-      <span class="category-art" aria-hidden="true">🚗</span>
-      <span class="category-name">Vehicles</span>
-      <span class="category-desc">Cars, bikes & more</span>
-    </a>
-<a class="category-card" href="post-property.html">
-      <span class="category-art" aria-hidden="true">🏠</span>
-      <span class="category-name">Property</span>
-      <span class="category-desc">Homes, rooms & land</span>
-    </a>
-<a class="category-card" href="post-phones.html">
-      <span class="category-art" aria-hidden="true">📱</span>
-      <span class="category-name">Phones & Tablets</span>
-      <span class="category-desc">Phones & smart devices</span>
-    </a>
-<a class="category-card" href="post-electronics.html">
-      <span class="category-art" aria-hidden="true">💻</span>
-      <span class="category-name">Electronics</span>
-      <span class="category-desc">Gadgets & appliances</span>
-    </a>
-<a class="category-card" href="post-home-living.html">
-      <span class="category-art" aria-hidden="true">🛋️</span>
-      <span class="category-name">Home & Living</span>
-      <span class="category-desc">Furniture & home goods</span>
-    </a>
-<a class="category-card" href="post-jobs.html">
-      <span class="category-art" aria-hidden="true">💼</span>
-      <span class="category-name">Jobs & Employment</span>
-      <span class="category-desc">Jobs and vacancies</span>
-    </a>
-<a class="category-card" href="post-business.html">
-      <span class="category-art" aria-hidden="true">🏪</span>
-      <span class="category-name">Businesses</span>
-      <span class="category-desc">Shops and companies</span>
-    </a>
-<a class="category-card" href="post-products-goods.html">
-      <span class="category-art" aria-hidden="true">📦</span>
-      <span class="category-name">Products & Goods</span>
-      <span class="category-desc">Items for sale</span>
-    </a>
-<a class="category-card" href="post-fashion-beauty.html">
-      <span class="category-art" aria-hidden="true">👗</span>
-      <span class="category-name">Fashion & Beauty</span>
-      <span class="category-desc">Clothing and beauty</span>
-    </a>
-<a class="category-card" href="post-agriculture-food.html">
-      <span class="category-art" aria-hidden="true">🌾</span>
-      <span class="category-name">Agriculture & Food</span>
-      <span class="category-desc">Farm products and food</span>
-    </a>
+  <section class="category-picker" aria-label="Choose an advert category">
+    <label for="advert-category">Major category <span aria-hidden="true" class="required-star">*</span></label>
+    <select id="advert-category" name="advert-category" required>
+      <option value="">Select a major category</option>
+      <option value="post-vehicle.html">🚗 Vehicles</option>
+      <option value="post-property.html">🏠 Property</option>
+      <option value="post-phones.html">📱 Phones &amp; Tablets</option>
+      <option value="post-electronics.html">💻 Electronics</option>
+      <option value="post-home-living.html">🛋️ Home &amp; Living</option>
+      <option value="post-jobs.html">💼 Jobs &amp; Employment</option>
+      <option value="post-business.html">🏪 Businesses</option>
+      <option value="post-products-goods.html">📦 Products &amp; Goods</option>
+      <option value="post-fashion-beauty.html">👗 Fashion &amp; Beauty</option>
+      <option value="post-agriculture-food.html">🌾 Agriculture &amp; Food</option>\n      <option value="post-others.html">➕ Others</option>
+    </select>
+    <p class="picker-help">Choose a category to open its posting form.</p>
   </section>
-  <p class="notice">Choose the category that best matches what you want to advertise.</p>
+  <p class="notice">Select the category that best matches what you want to advertise.</p>
 </main>
 <footer>© 2026 OGARS MARKET. Trusted people. Real opportunities.</footer>
 </body>
