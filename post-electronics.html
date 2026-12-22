@@ -43,6 +43,11 @@ button,input,select,textarea{font:inherit}
 h2{font-size:20px;margin:0 0 5px}
 .help{margin:0 0 10px;line-height:1.5}
 label{display:block;font-size:13px;font-weight:800;margin:15px 0 6px}
+.required-star{color:#d11f35;font-weight:900}
+.delivery-panel{margin-top:22px;padding:16px;border:1px solid var(--border);border-radius:14px;background:#fbf9ff}
+.delivery-panel h3{margin:0 0 5px;font-size:17px}
+.delivery-panel .help{margin:0 0 8px}
+.progress-note{font-size:13px;color:var(--purple);font-weight:800;margin-top:10px}
 .optional{font-size:11px;font-weight:normal;color:var(--muted)}
 input,select,textarea{
  width:100%;padding:11px 13px;border:1.5px solid #d8d0e2;border-radius:12px;
@@ -120,7 +125,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
 <h2>Choose your category</h2>
 <p class="help">Select the Electronics category that best describes your advert.</p>
 
-<label for="listing-type">Electronics category *</label>
+<label for="listing-type">Electronics category <span class="required-star">*</span></label>
 <select id="listing-type" class="category" required>
  <option value="">Choose a category</option>
  <option>Laptops & Computers</option>
@@ -134,7 +139,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
  <option>Accessories</option>
 </select>
 
-<label for="advert-purpose">Advert purpose *</label>
+<label for="advert-purpose">Advert purpose <span class="required-star">*</span></label>
 <select id="advert-purpose" required>
  <option value="">Choose purpose</option>
  <option>For sale</option>
@@ -148,20 +153,20 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
  <p class="help">Tell customers what you are offering.</p>
 </div>
 
-<label for="title">Advert title *</label>
+<label for="title">Advert title <span class="required-star">*</span></label>
 <input id="title" maxlength="100" placeholder="e.g. HP laptop for sale" required>
 
 <div class="grid" id="ghana-location-fields">
  <div>
-  <label for="region">Region in Ghana *</label>
+  <label for="region">Region in Ghana <span class="required-star">*</span></label>
   <select id="region" required><option value="">Choose a region</option></select>
  </div>
  <div>
-  <label for="town">Town / area *</label>
+  <label for="town">Town / area <span class="required-star">*</span></label>
   <select id="town" required disabled><option value="">Choose a region first</option></select>
  </div>
  <div id="other-town-wrap" class="full hidden">
-  <label for="other-town">Enter town / area *</label>
+  <label for="other-town">Enter town / area <span class="required-star">*</span></label>
   <input id="other-town" placeholder="Enter town or area">
  </div>
  <div class="full">
@@ -177,8 +182,8 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
 
 <div class="grid">
  <div>
-  <label for="phone">Phone number <span class="optional">(optional)</span></label>
-  <input id="phone" type="tel" placeholder="e.g. 0241234567">
+  <label for="phone">Phone number <span class="required-star">*</span></label>
+  <input id="phone" type="tel" placeholder="e.g. 0241234567" required>
  </div>
  <div>
   <label for="whatsapp">WhatsApp number <span class="optional">(optional)</span></label>
@@ -189,6 +194,15 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
   <input id="website" type="url" placeholder="https://example.com">
  </div>
 </div>
+
+<section class="delivery-panel" aria-labelledby="delivery-heading">
+ <h3 id="delivery-heading">Delivery information</h3><p class="help">Tell customers whether you can deliver this item or service.</p>
+ <div class="grid">
+  <div><label for="delivery-available">Do you offer delivery?</label><select id="delivery-available"><option value="No">No</option><option value="Yes">Yes</option></select></div>
+  <div id="delivery-fee-wrap" class="hidden"><label for="delivery-fee">Delivery amount (GH₵) <span class="required-star">*</span></label><input id="delivery-fee" type="number" min="0" step="0.01" placeholder="Enter delivery fee"></div>
+  <div id="delivery-negotiable-wrap" class="hidden"><label for="delivery-negotiable">Is the delivery amount negotiable?</label><select id="delivery-negotiable"><option value="No">No</option><option value="Yes">Yes</option></select></div>
+ </div>
+</section>
 
 <div class="divider">
  <p class="step">Step 3 of 3</p>
@@ -208,6 +222,8 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
  <div id="preview-grid"></div>
 </div>
 
+<p class="small-note"><span class="required-star">*</span> Please ensure all fields marked with a red * are completed before publishing your advert.</p>
+<p id="upload-progress" class="progress-note" aria-live="polite"></p>
 <div id="message" class="message" role="status" aria-live="polite"></div>
 <button id="submit-button" class="submit" type="submit">Publish advert</button>
 
@@ -272,7 +288,19 @@ const preview=$("preview-grid");
 const photoCount=$("photo-count");
 const submit=$("submit-button");
 const message=$("message");
-
+const deliveryAvailable=$("delivery-available");
+const deliveryFee=$("delivery-fee");
+const deliveryFeeWrap=$("delivery-fee-wrap");
+const deliveryNegotiable=$("delivery-negotiable");
+const deliveryNegotiableWrap=$("delivery-negotiable-wrap");
+const uploadProgress=$("upload-progress");
+deliveryAvailable.addEventListener("change",()=>{
+ const yes=deliveryAvailable.value==="Yes";
+ deliveryFeeWrap.classList.toggle("hidden",!yes);
+ deliveryNegotiableWrap.classList.toggle("hidden",!yes);
+ deliveryFee.required=yes;
+ if(!yes){deliveryFee.value="";deliveryNegotiable.value="No";}
+});
 let selectedPhotos=[];
 let publishing=false;
 
@@ -336,7 +364,8 @@ function addField(label,type="text",options=null,placeholder="",required=false,f
  const lab=document.createElement("label");
  const id="electronics-"+Math.random().toString(36).slice(2,10);
  lab.htmlFor=id;
- lab.textContent=label+(required?" *":"");
+ lab.textContent=label;
+ if(required){const star=document.createElement("span");star.className="required-star";star.textContent=" *";lab.appendChild(star);}
  wrap.appendChild(lab);
 
  let el;
@@ -354,6 +383,17 @@ function addField(label,type="text",options=null,placeholder="",required=false,f
  el.dataset.label=label;
  el.required=required;
  wrap.appendChild(el);
+ if(type==="select"&&(options||[]).includes("Other")){
+  const other=document.createElement("input");
+  other.type="text";other.className="other-detail hidden";other.placeholder="Please specify";
+  other.dataset.label=label+" (other)";other.style.marginTop="8px";
+  other.setAttribute("aria-label","Specify other "+label.toLowerCase());
+  wrap.appendChild(other);
+  el.addEventListener("change",()=>{
+   const show=el.value==="Other";other.classList.toggle("hidden",!show);other.required=show;
+   if(!show)other.value="";
+  });
+ }
  dynamic.appendChild(wrap);
  return el;
 }
@@ -613,6 +653,8 @@ form.addEventListener("submit",async event=>{
  clearMsg();
 
  if(!form.reportValidity())return;
+ if(!$("phone").value.trim()){say("Please enter a phone number customers can use to contact you.","error");$("phone").focus();return;}
+ if(deliveryAvailable.value==="Yes"&&(!deliveryFee.value||Number(deliveryFee.value)<0)){say("Please enter a valid delivery amount.","error");deliveryFee.focus();return;}
 
  if(!category.value||!purpose.value||!$("title").value.trim()||
     !regionSelect.value||!townSelect.value||
@@ -624,6 +666,7 @@ form.addEventListener("submit",async event=>{
  publishing=true;
  submit.disabled=true;
  submit.textContent="Checking your login...";
+ uploadProgress.textContent="Preparing your advert...";
 
  let uploadedPaths=[];
 
@@ -648,10 +691,13 @@ form.addEventListener("submit",async event=>{
   if(specific)details.push("Specific location: "+specific);
 
   dynamic.querySelectorAll("input,select").forEach(element=>{
-   if(element.value.trim()){
-    details.push(element.dataset.label+": "+element.value.trim());
-   }
+   if(element.dataset.label&&element.value.trim())details.push(element.dataset.label+": "+element.value.trim());
   });
+  details.push("Delivery available: "+deliveryAvailable.value);
+  if(deliveryAvailable.value==="Yes"){
+   details.push("Delivery amount (GH₵): "+deliveryFee.value);
+   details.push("Delivery amount negotiable: "+deliveryNegotiable.value);
+  }
 
   const description=[
    $("description").value.trim(),
@@ -667,6 +713,7 @@ form.addEventListener("submit",async event=>{
 
   for(let i=0;i<selectedPhotos.length;i++){
    submit.textContent="Uploading photo "+(i+1)+" of "+selectedPhotos.length+"...";
+   uploadProgress.textContent="Uploading photo "+(i+1)+" of "+selectedPhotos.length+"...";
 
    const file=selectedPhotos[i];
    const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
@@ -693,6 +740,7 @@ form.addEventListener("submit",async event=>{
 
   /* SAVE ADVERT TO THE OGARS DISCOVER LISTINGS TABLE */
 
+  uploadProgress.textContent="All photos uploaded. Saving your advert...";
   submit.textContent="Publishing your advert...";
 
   const listing={
@@ -724,6 +772,8 @@ form.addEventListener("submit",async event=>{
   /* SUCCESS */
 
   form.reset();
+  deliveryFeeWrap.classList.add("hidden");deliveryNegotiableWrap.classList.add("hidden");deliveryFee.required=false;
+  uploadProgress.textContent="";
   selectedPhotos=[];
   preview.innerHTML="";
   photoCount.textContent="No photos selected yet.";
@@ -733,6 +783,7 @@ form.addEventListener("submit",async event=>{
   otherTownInput.required=false;
   dynamic.innerHTML="";
 
+  uploadProgress.textContent="";
   say("Your Electronics advert has been published successfully!","success");
   window.scrollTo({top:0,behavior:"smooth"});
 
@@ -749,15 +800,15 @@ form.addEventListener("submit",async event=>{
    }
   }
 
-  const errorText=error?.message||"An unexpected error occurred. Please try again.";
-
-  if(errorText.toLowerCase().includes("not logged in")||
-     errorText.toLowerCase().includes("login session")||
-     errorText.toLowerCase().includes("logged in")){
-   say(errorText+" You can log in through your OGARS account page.","error");
-  }else{
-   say("Unable to publish your advert. "+errorText,"error");
-  }
+  let errorText=error?.message||"An unexpected error occurred. Please try again.";
+  const lower=errorText.toLowerCase();
+  if(/network|fetch|offline/.test(lower))errorText="Please check your internet connection and try again.";
+  else if(/not logged in|login session|logged in|jwt|token|auth/.test(lower))errorText="Your login session may have expired. Please log in again, then retry.";
+  else if(/storage|upload/.test(lower))errorText="A photo could not be uploaded. Check the photo and your connection, then try again. "+errorText;
+  else if(/row-level security|permission|not allowed|policy/.test(lower))errorText="Your account does not currently have permission to publish this advert. Please contact OGARS support.";
+  else if(/duplicate|unique constraint/.test(lower))errorText="This advert may already have been submitted. Check your adverts before trying again.";
+  say("Unable to publish your advert. "+errorText,"error");
+  uploadProgress.textContent="";
 
  }finally{
   publishing=false;
