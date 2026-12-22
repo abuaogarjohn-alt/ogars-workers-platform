@@ -11,7 +11,7 @@ button,input,select,textarea{font:inherit}.header{background:linear-gradient(115
 .brand-copy h1{font-size:clamp(22px,5vw,30px);line-height:1.05;margin:0;font-weight:800}.brand-copy p{margin:6px 0 0;color:#f0e8ff;font-size:14px}
 .container{max-width:760px;padding:22px 15px 38px;margin:0 auto}.card{background:#fff;border:1px solid #e8ddff;border-radius:21px;padding:clamp(18px,4vw,28px);box-shadow:0 5px 18px rgba(70,39,130,.08)}
 .intro,.help,.hint,.small-note{color:var(--muted);font-size:13px}.step{color:var(--purple);font-size:12px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;margin:0 0 4px}
-h2{font-size:21px;margin:0 0 5px}label{display:block;font-size:14px;font-weight:700;margin:17px 0 7px}
+h2{font-size:21px;margin:0 0 5px}label{display:block;font-size:14px;font-weight:700;margin:17px 0 7px}.required-star{color:#d11f35;font-weight:800}.delivery-panel{margin-top:22px;padding:16px;border:1px solid var(--border);border-radius:14px;background:#fbf9ff}.delivery-panel h3{margin:0 0 5px;font-size:17px}.delivery-panel .help{margin:0 0 8px}.progress-note{font-size:13px;color:var(--purple);font-weight:700;margin-top:10px}
 .optional{font-size:12px;font-weight:normal;color:var(--muted)}input,select,textarea{width:100%;padding:12px 14px;border:1.5px solid #d8d0e2;border-radius:12px;background:#fff;color:var(--navy);min-height:48px;max-width:100%}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 3px #542b9a1f}textarea{min-height:110px}
 .category{background:#f8f5ff;border-color:#bda8e6;font-weight:bold}.divider{border-top:1px solid var(--border);margin-top:24px;padding-top:20px}
@@ -30,24 +30,29 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple);
 <p class="intro">Advertise furniture, beds, tables, kitchen items, home decor, storage, lighting, cleaning supplies and household essentials.</p>
 <form id="advertise-form">
 <p class="step">Step 1 of 3</p><h2>Choose your category</h2><p class="help">Select the same Home & Living category names customers see on the OGARS homepage.</p>
-<label for="listing-type">Category *</label><select id="listing-type" class="category" required>
+<label for="listing-type">Category <span class="required-star">*</span></label><select id="listing-type" class="category" required>
 <option value="">Choose a category</option>
 <option>Sofas & Chairs</option><option>Beds & Mattresses</option><option>Tables & Chairs</option><option>Kitchen Items</option><option>Home Decor</option><option>Wardrobes & Storage</option><option>Lighting</option><option>Cleaning Supplies</option><option>Household Essentials</option>
 </select>
-<div class="grid"><div class="full"><label for="advert-purpose">Advert purpose *</label><select id="advert-purpose" required><option value="">Choose purpose</option><option>For sale</option><option>Wanted</option><option>Service offered</option></select></div></div>
+<div class="grid"><div class="full"><label for="advert-purpose">Advert purpose <span class="required-star">*</span></label><select id="advert-purpose" required><option value="">Choose purpose</option><option>For sale</option><option>Wanted</option><option>Service offered</option></select></div></div>
 <div class="divider"><p class="step">Step 2 of 3</p><h2>Advert details</h2><p class="help">Tell customers what you are offering.</p></div>
-<label for="title">Advert title *</label><input id="title" maxlength="100" placeholder="e.g. 3-seater sofa for sale" required>
-<div class="grid" id="ghana-location-fields"><div><label for="region">Region in Ghana *</label><select id="region" required><option value="">Choose a region</option></select></div><div><label for="town">Town / area *</label><select id="town" required disabled><option value="">Choose a region first</option></select></div>
-<div id="other-town-wrap" class="full hidden"><label for="other-town">Enter town / area *</label><input id="other-town" placeholder="Enter town or area"></div>
+<label for="title">Advert title <span class="required-star">*</span></label><input id="title" maxlength="100" placeholder="e.g. 3-seater sofa for sale" required>
+<div class="grid" id="ghana-location-fields"><div><label for="region">Region in Ghana <span class="required-star">*</span></label><select id="region" required><option value="">Choose a region</option></select></div><div><label for="town">Town / area <span class="required-star">*</span></label><select id="town" required disabled><option value="">Choose a region first</option></select></div>
+<div id="other-town-wrap" class="full hidden"><label for="other-town">Enter town / area <span class="required-star">*</span></label><input id="other-town" placeholder="Enter town or area"></div>
 <div class="full"><label for="specific-location">Specific location / landmark <span class="optional">(optional)</span></label><input id="specific-location" placeholder="e.g. Near Achimota Mall"></div></div>
 <div id="dynamic-fields" class="grid"></div>
 <label for="description">Description <span class="optional">(optional)</span></label><textarea id="description" placeholder="Describe the item or service, condition, size, material, dimensions, colour and other important details..."></textarea>
-<div class="grid"><div><label for="phone">Phone number <span class="optional">(optional)</span></label><input id="phone" type="tel" placeholder="e.g. 0241234567"></div><div><label for="whatsapp">WhatsApp number <span class="optional">(optional)</span></label><input id="whatsapp" type="tel" placeholder="e.g. 0241234567"></div><div class="full"><label for="website">Website / social link <span class="optional">(optional)</span></label><input id="website" type="url" placeholder="https://example.com"></div></div>
+<div class="grid"><div><label for="phone">Phone number <span class="required-star">*</span></label><input id="phone" type="tel" placeholder="e.g. 0241234567" required></div><div><label for="whatsapp">WhatsApp number <span class="optional">(optional)</span></label><input id="whatsapp" type="tel" placeholder="e.g. 0241234567"></div><div class="full"><label for="website">Website / social link <span class="optional">(optional)</span></label><input id="website" type="url" placeholder="https://example.com"></div></div>
+<section class="delivery-panel" aria-labelledby="delivery-heading">
+<h3 id="delivery-heading">Delivery information</h3><p class="help">Tell customers whether you can deliver this item or service.</p>
+<div class="grid"><div><label for="delivery-available">Do you offer delivery?</label><select id="delivery-available"><option value="No">No</option><option value="Yes">Yes</option></select></div>
+<div id="delivery-fee-wrap" class="hidden"><label for="delivery-fee">Delivery amount (GH₵) <span class="required-star">*</span></label><input id="delivery-fee" type="number" min="0" step="0.01" placeholder="Enter delivery fee"></div>
+<div id="delivery-negotiable-wrap" class="hidden"><label for="delivery-negotiable">Is the delivery amount negotiable?</label><select id="delivery-negotiable"><option value="No">No</option><option value="Yes">Yes</option></select></div></div></section>
 <div class="divider"><p class="step">Step 3 of 3</p><h2>Add photos</h2><p class="help">Clear photos help customers see the furniture or household item and its condition.</p></div>
 <div class="photos"><label class="photo-button" for="listing-photos">＋ Add photos</label><input id="listing-photos" type="file" accept="image/*" multiple>
 <p class="hint"><strong>Select several photos at once</strong> or tap Add photos again to add more. Maximum original size: <strong>10 MB per photo</strong>. Larger photos will be rejected. OGARS automatically resizes and compresses accepted photos.</p>
 <p id="photo-count" class="small-note" aria-live="polite">No photos selected yet.</p><div id="preview-grid"></div></div>
-<div id="message" class="message" role="status" aria-live="polite"></div><button id="submit-button" class="submit" type="submit">Submit for review</button>
+<p class="small-note"><span class="required-star">*</span> Please ensure all fields marked with a red * are completed before submitting your advert for review.</p><div id="message" class="message" role="status" aria-live="polite"></div><p id="upload-progress" class="progress-note" aria-live="polite"></p><button id="submit-button" class="submit" type="submit">Submit for review</button>
 </form><a class="bottomlink" href="advertise.html">← Back to all categories</a>
 </section></main><footer>© 2026 OGARS. Trusted people. Real opportunities.</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -58,6 +63,8 @@ const client=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id),form=$("advertise-form"),category=$("listing-type"),purpose=$("advert-purpose"),dynamic=$("dynamic-fields");
 const regionSelect=$("region"),townSelect=$("town"),otherTownWrap=$("other-town-wrap"),otherTownInput=$("other-town");
 const photoInput=$("listing-photos"),preview=$("preview-grid"),photoCount=$("photo-count"),submit=$("submit-button"),message=$("message");
+const deliveryAvailable=$("delivery-available"),deliveryFee=$("delivery-fee"),deliveryFeeWrap=$("delivery-fee-wrap"),deliveryNegotiable=$("delivery-negotiable"),deliveryNegotiableWrap=$("delivery-negotiable-wrap"),uploadProgress=$("upload-progress");
+deliveryAvailable.addEventListener("change",()=>{const yes=deliveryAvailable.value==="Yes";deliveryFeeWrap.classList.toggle("hidden",!yes);deliveryNegotiableWrap.classList.toggle("hidden",!yes);deliveryFee.required=yes;if(!yes){deliveryFee.value="";deliveryNegotiable.value="No";}});
 let selectedPhotos=[];
 const regionTowns={
 "Ahafo":["Goaso","Kenyasi","Bechem","Hwidiem","Duayaw Nkwanta","Other town / area"],
@@ -82,10 +89,14 @@ fillSelect(regionSelect,Object.keys(regionTowns),"Choose a region");
 regionSelect.addEventListener("change",()=>{fillSelect(townSelect,regionTowns[regionSelect.value]||[],"Choose a town / area");townSelect.disabled=!regionSelect.value;otherTownWrap.classList.add("hidden");otherTownInput.required=false;});
 townSelect.addEventListener("change",()=>{const other=townSelect.value==="Other town / area";otherTownWrap.classList.toggle("hidden",!other);otherTownInput.required=other;});
 function addField(label,type="text",options=null,placeholder="",required=false,full=false){
- const wrap=document.createElement("div");if(full)wrap.className="full";const lab=document.createElement("label"),id="electronics-"+Math.random().toString(36).slice(2,10);lab.htmlFor=id;lab.textContent=label+(required?" *":"");wrap.appendChild(lab);let el;
+ const wrap=document.createElement("div");if(full)wrap.className="full";const lab=document.createElement("label"),id="electronics-"+Math.random().toString(36).slice(2,10);lab.htmlFor=id;lab.textContent=label;if(required){const star=document.createElement("span");star.className="required-star";star.textContent=" *";lab.appendChild(star);}wrap.appendChild(lab);let el;
  if(type==="select"){el=document.createElement("select");fillSelect(el,options||[],placeholder||"Choose an option");}
  else{el=document.createElement("input");el.type=type;el.placeholder=placeholder||"Enter "+label.toLowerCase();if(type==="number"){el.min="0";el.step="any";}}
- el.id=id;el.dataset.label=label;el.required=required;wrap.appendChild(el);dynamic.appendChild(wrap);return el;
+ el.id=id;el.dataset.label=label;el.required=required;wrap.appendChild(el);
+ if(type==="select"&&(options||[]).includes("Other")){
+ const other=document.createElement("input");other.type="text";other.className="other-detail hidden";other.placeholder="Please specify";other.dataset.label=label+" (other)";other.style.marginTop="8px";other.setAttribute("aria-label","Specify other "+label.toLowerCase());wrap.appendChild(other);
+ el.addEventListener("change",()=>{const show=el.value==="Other";other.classList.toggle("hidden",!show);other.required=show;if(!show)other.value="";});}
+ dynamic.appendChild(wrap);return el;
 }
 function addCategoryFields(){
  dynamic.innerHTML="";const c=category.value,p=purpose.value;if(!c||!p)return;const add=(...args)=>addField(...args);
@@ -163,16 +174,26 @@ async function compressPhoto(file){
 photoInput.addEventListener("change",async()=>{const picked=Array.from(photoInput.files||[]);photoInput.value="";if(!picked.length)return;const accepted=picked.filter(f=>f.type.startsWith("image/")&&f.size<=10*1024*1024),rejected=picked.filter(f=>!f.type.startsWith("image/")||f.size>10*1024*1024);if(rejected.length)say(rejected.length+" file(s) skipped. Choose image files no larger than 10 MB each.","error");if(!accepted.length)return;photoCount.textContent="Optimizing "+accepted.length+" photo(s)...";for(const file of accepted)selectedPhotos.push(await compressPhoto(file));if(!rejected.length)clearMsg();drawPreviews();});
 function drawPreviews(){preview.innerHTML="";photoCount.textContent=selectedPhotos.length?selectedPhotos.length+" photo(s) ready to upload. You can add more or remove any photo.":"No photos selected yet.";selectedPhotos.forEach((file,i)=>{const reader=new FileReader();reader.onload=e=>{const box=document.createElement("div");box.className="preview";const img=document.createElement("img");img.src=e.target.result;img.alt="Photo preview";const b=document.createElement("button");b.type="button";b.className="remove";b.textContent="×";b.setAttribute("aria-label","Remove photo");b.onclick=()=>{selectedPhotos.splice(i,1);drawPreviews();};box.append(img,b);preview.appendChild(box);};reader.readAsDataURL(file);});}
 form.addEventListener("submit",async e=>{
- e.preventDefault();if(submit.disabled)return;clearMsg();if(!category.value||!purpose.value||!$("title").value.trim()||!regionSelect.value||!townSelect.value||(townSelect.value==="Other town / area"&&!otherTownInput.value.trim())){say("Please select a category, advert purpose, title and Ghana region/town.","error");return;}if(!form.reportValidity())return;
- submit.disabled=true;submit.textContent="Submitting...";
+ e.preventDefault();if(submit.disabled)return;clearMsg();if(!category.value||!purpose.value||!$("title").value.trim()||!regionSelect.value||!townSelect.value||(townSelect.value==="Other town / area"&&!otherTownInput.value.trim())){say("Please select a category, advert purpose, title and Ghana region/town.","error");return;}if(!$("phone").value.trim()){say("Please enter a phone number customers can use to contact you.","error");$("phone").focus();return;}
+ if(deliveryAvailable.value==="Yes"&&(!deliveryFee.value||Number(deliveryFee.value)<0)){say("Please enter a valid delivery amount.","error");deliveryFee.focus();return;}
+ if(!form.reportValidity())return;
+ submit.disabled=true;submit.textContent="Submitting...";uploadProgress.textContent="Preparing your advert...";
  try{const {data:userData,error:userError}=await client.auth.getUser();if(userError)throw new Error("We couldn't check your login. Please log in again.");const user=userData.user;if(!user){say("Please log in to publish an advert. Taking you to your OGARS account page...","error");submit.disabled=false;submit.textContent="Submit for review";setTimeout(()=>location.href="account.html",1400);return;}
  const title=$("title").value.trim(),region=regionSelect.value,town=townSelect.value==="Other town / area"?otherTownInput.value.trim():townSelect.value,specific=$("specific-location").value.trim();const location=[town,region,specific].filter(Boolean).join(", ");
- const details=["Home & Living category: "+category.value,"Advert purpose: "+purpose.value,"Region: "+region,"Town / area: "+town];if(specific)details.push("Specific location: "+specific);dynamic.querySelectorAll("input,select").forEach(el=>{if(el.value.trim())details.push(el.dataset.label+": "+el.value.trim());});
+ const details=["Home & Living category: "+category.value,"Advert purpose: "+purpose.value,"Region: "+region,"Town / area: "+town];if(specific)details.push("Specific location: "+specific);dynamic.querySelectorAll("input,select").forEach(el=>{if(el.value.trim()&&el.dataset.label)details.push(el.dataset.label+": "+el.value.trim());});
+ details.push("Delivery available: "+deliveryAvailable.value);
+ if(deliveryAvailable.value==="Yes"){details.push("Delivery amount (GH₵): "+deliveryFee.value);details.push("Delivery amount negotiable: "+deliveryNegotiable.value);}
  const description=[$("description").value.trim(),details.join("\n")].filter(Boolean).join("\n\n"),phone=$("phone").value.trim(),whatsapp=$("whatsapp").value.trim(),website=$("website").value.trim(),photoUrls=[];
- for(const file of selectedPhotos){const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"-"),path=user.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,9)+"-"+safe;const {error}=await client.storage.from("discover-photos").upload(path,file);if(error)throw new Error("Photo upload failed: "+error.message);const {data}=client.storage.from("discover-photos").getPublicUrl(path);if(data?.publicUrl)photoUrls.push(data.publicUrl);}
+ for(let photoIndex=0;photoIndex<selectedPhotos.length;photoIndex++){const file=selectedPhotos[photoIndex];uploadProgress.textContent="Uploading photo "+(photoIndex+1)+" of "+selectedPhotos.length+"...";const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"-"),path=user.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,9)+"-"+safe;const {error}=await client.storage.from("discover-photos").upload(path,file);if(error)throw new Error("Photo upload failed: "+error.message);const {data}=client.storage.from("discover-photos").getPublicUrl(path);if(data?.publicUrl)photoUrls.push(data.publicUrl);}uploadProgress.textContent=selectedPhotos.length?"All photos uploaded. Submitting your advert for review...":"Submitting your advert for review...";
  const listing={user_id:user.id,title,listing_type:"Home & Living",location:location||null,description:description||null,phone:phone||null,whatsapp:whatsapp||null,website:website||null,event_date:null,event_time:null,photo_urls:photoUrls.length?photoUrls.join(","):null,featured:false,available:true};
  const {error:insertError}=await client.from("discover_listings").insert([listing]);if(insertError)throw new Error("Advert could not be saved: "+insertError.message);
- form.reset();selectedPhotos=[];preview.innerHTML="";photoCount.textContent="No photos selected yet.";townSelect.disabled=true;fillSelect(townSelect,[],"Choose a region first");otherTownWrap.classList.add("hidden");otherTownInput.required=false;dynamic.innerHTML="";say("Your Home & Living advert has been submitted successfully and is awaiting admin review. It will become visible to the public once approved.","success");window.scrollTo({top:0,behavior:"smooth"});
- }catch(err){console.error("OGARS Home & Living advert error:",err);say("Unable to publish your advert. "+(err.message||"Please try again."),"error");}finally{submit.disabled=false;submit.textContent="Submit for review";}
+ form.reset();deliveryFeeWrap.classList.add("hidden");deliveryNegotiableWrap.classList.add("hidden");deliveryFee.required=false;uploadProgress.textContent="";selectedPhotos=[];preview.innerHTML="";photoCount.textContent="No photos selected yet.";townSelect.disabled=true;fillSelect(townSelect,[],"Choose a region first");otherTownWrap.classList.add("hidden");otherTownInput.required=false;dynamic.innerHTML="";uploadProgress.textContent="";say("Your Home & Living advert has been submitted successfully and is awaiting admin review. It will become visible to the public once approved.","success");window.scrollTo({top:0,behavior:"smooth"});
+ }catch(err){console.error("OGARS Home & Living advert error:",err);let detail=err.message||"Please try again.";
+ if(/network|fetch|offline|failed to fetch/i.test(detail))detail="Please check your internet connection and try again.";
+ else if(/JWT|token|session|not authenticated|auth/i.test(detail))detail="Your login session may have expired. Please log in again, then retry.";
+ else if(/storage|upload/i.test(detail))detail="A photo could not be uploaded. Check the photo and your connection, then try again. "+detail;
+ else if(/row-level security|permission|not allowed|policy/i.test(detail))detail="Your account does not currently have permission to submit this advert. Please contact OGARS support.";
+ else if(/duplicate|unique constraint/i.test(detail))detail="This advert may already have been submitted. Refresh your adverts before trying again.";
+ say("Unable to submit your advert. "+detail,"error");uploadProgress.textContent="";}finally{submit.disabled=false;submit.textContent="Submit for review";}
 });
 </script></body></html>
