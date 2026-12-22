@@ -29,6 +29,12 @@ h1{font-size:23px;line-height:1.2;margin:0 0 6px}
 .section-head h3{font-size:15px;margin:0}
 .section-note{font-size:12px;color:var(--muted);margin:0 0 14px}
 label{display:block;font-weight:700;font-size:13px;margin:14px 0 6px}
+.required-star{color:#d11f35;font-weight:800}
+.delivery-panel{margin-top:18px;padding:15px;border:1px solid var(--line);border-radius:12px;background:#fbfaff}
+.delivery-panel h3{font-size:15px;margin:0 0 4px}
+.delivery-panel .hint{margin:0 0 8px}
+.hidden{display:none!important}
+.progress-note{font-size:12px;color:var(--purple);font-weight:700;margin:10px 0 0}
 input,select,textarea{display:block;width:100%;padding:11px 12px;border:1px solid #d9d8e6;border-radius:9px;background:#fff;color:var(--ink);font:14px Arial,Helvetica,sans-serif;outline:none;min-height:44px}
 input::placeholder,textarea::placeholder{color:#9696a8}
 input:focus,select:focus,textarea:focus{border-color:#8c75f5;box-shadow:0 0 0 3px #5b35ed12}
@@ -88,10 +94,10 @@ h1{font-size:21px}
 
 <form id="businessForm">
 
-<label for="businessName">Business name *</label>
+<label for="businessName">Business name <span class="required-star">*</span></label>
 <input id="businessName" required maxlength="100" placeholder="e.g. Ogar's Cold Store">
 
-<label for="businessCategory">Business category *</label>
+<label for="businessCategory">Business category <span class="required-star">*</span></label>
 <select id="businessCategory" required>
 <option value="">Choose a category</option>
 <option>Shops &amp; Retail</option>
@@ -110,28 +116,32 @@ h1{font-size:21px}
 <option>Real Estate Businesses</option>
 <option>Other Businesses</option>
 </select>
+<div id="other-category-wrap" class="hidden">
+<label for="other-category">Please specify your business category <span class="required-star">*</span></label>
+<input id="other-category" maxlength="100" placeholder="Enter your business category">
+</div>
 
 <div class="grid">
 <div class="field">
-<label for="region">Region *</label>
+<label for="region">Region <span class="required-star">*</span></label>
 <select id="region" required><option value="">Choose a region</option></select>
 </div>
 <div class="field">
-<label for="town">Town / Area *</label>
+<label for="town">Town / Area <span class="required-star">*</span></label>
 <select id="town" required disabled><option value="">Choose a region first</option></select>
 </div>
 <div class="field" id="other-town-wrap" style="display:none;grid-column:1/-1">
-<label for="other-town">Enter town / area *</label>
+<label for="other-town">Enter town / area <span class="required-star">*</span></label>
 <input id="other-town" maxlength="100" placeholder="Enter town or area">
 </div>
 </div>
 
-<label for="description">About your business *</label>
+<label for="description">About your business <span class="required-star">*</span></label>
 <textarea id="description" required maxlength="3000" placeholder="What do you sell or offer? Include opening hours, delivery, or other useful details."></textarea>
 
 <div class="grid">
 <div class="field">
-<label for="phone">Phone number *</label>
+<label for="phone">Phone number <span class="required-star">*</span></label>
 <input id="phone" required type="tel" maxlength="30" placeholder="024 XXX XXXX">
 </div>
 <div class="field">
@@ -143,6 +153,25 @@ h1{font-size:21px}
 <label for="website">Website or social media link</label>
 <input id="website" type="url" maxlength="500" placeholder="https://...">
 
+<section class="delivery-panel" aria-labelledby="delivery-heading">
+<h3 id="delivery-heading">Delivery information</h3>
+<p class="hint">Let customers know whether your business offers delivery.</p>
+<div class="grid">
+<div class="field">
+<label for="delivery-available">Do you offer delivery?</label>
+<select id="delivery-available"><option value="No">No</option><option value="Yes">Yes</option></select>
+</div>
+<div class="field hidden" id="delivery-fee-wrap">
+<label for="delivery-fee">Delivery amount (GH₵) <span class="required-star">*</span></label>
+<input id="delivery-fee" type="number" min="0" step="0.01" placeholder="Enter delivery fee">
+</div>
+<div class="field hidden" id="delivery-negotiable-wrap">
+<label for="delivery-negotiable">Is the delivery amount negotiable?</label>
+<select id="delivery-negotiable"><option value="No">No</option><option value="Yes">Yes</option></select>
+</div>
+</div>
+</section>
+
 <label for="photos">Business photos</label>
 <div class="photo-box">
 <input id="photos" type="file" accept="image/*" multiple>
@@ -151,6 +180,8 @@ h1{font-size:21px}
 <div id="preview-grid"></div>
 </div>
 
+<p class="hint"><span class="required-star">*</span> Please ensure all fields marked with a red * are completed before publishing your advert.</p>
+<p id="upload-progress" class="progress-note" aria-live="polite"></p>
 <button class="submit" id="submitButton" type="submit">Publish Business Advert →</button>
 <div id="status" role="status" aria-live="polite"></div>
 </form>
@@ -187,6 +218,29 @@ const regionSelect=$("region");
 const townSelect=$("town");
 const otherTownWrap=$("other-town-wrap");
 const otherTownInput=$("other-town");
+const categorySelect=$("businessCategory");
+const otherCategoryWrap=$("other-category-wrap");
+const otherCategoryInput=$("other-category");
+const deliveryAvailable=$("delivery-available");
+const deliveryFee=$("delivery-fee");
+const deliveryFeeWrap=$("delivery-fee-wrap");
+const deliveryNegotiable=$("delivery-negotiable");
+const deliveryNegotiableWrap=$("delivery-negotiable-wrap");
+const uploadProgress=$("upload-progress");
+
+categorySelect.addEventListener("change",()=>{
+ const isOther=categorySelect.value==="Other Businesses";
+ otherCategoryWrap.classList.toggle("hidden",!isOther);
+ otherCategoryInput.required=isOther;
+ if(!isOther)otherCategoryInput.value="";
+});
+deliveryAvailable.addEventListener("change",()=>{
+ const yes=deliveryAvailable.value==="Yes";
+ deliveryFeeWrap.classList.toggle("hidden",!yes);
+ deliveryNegotiableWrap.classList.toggle("hidden",!yes);
+ deliveryFee.required=yes;
+ if(!yes){deliveryFee.value="";deliveryNegotiable.value="No";}
+});
 
 const regionTowns={
 "Ahafo":["Goaso","Kenyasi","Bechem","Hwidiem","Duayaw Nkwanta","Other town / area"],
@@ -449,7 +503,9 @@ async function uploadBusinessPhotos(user){
  const paths=[];
 
  try{
-  for(const file of selectedPhotos){
+  for(let photoIndex=0;photoIndex<selectedPhotos.length;photoIndex++){
+   const file=selectedPhotos[photoIndex];
+   uploadProgress.textContent="Uploading business photo "+(photoIndex+1)+" of "+selectedPhotos.length+"...";
    const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
 
     const objectPath=
@@ -476,6 +532,7 @@ async function uploadBusinessPhotos(user){
    urls.push(data.publicUrl);
   }
 
+  uploadProgress.textContent="All photos uploaded. Saving your business advert...";
   return {urls,paths};
 
  }catch(error){
@@ -487,6 +544,16 @@ async function uploadBusinessPhotos(user){
 function validateForm(){
  if(!form.reportValidity())return false;
 
+ if(categorySelect.value==="Other Businesses"&&!otherCategoryInput.value.trim()){
+  showStatus("Please specify your business category.","error");
+  otherCategoryInput.focus();
+  return false;
+ }
+ if(deliveryAvailable.value==="Yes"&&(!deliveryFee.value||Number(deliveryFee.value)<0)){
+  showStatus("Please enter a valid delivery amount.","error");
+  deliveryFee.focus();
+  return false;
+ }
  if(selectedPhotos.length>MAX_PHOTOS){
   showStatus("A maximum of 5 photos is allowed.","error");
   return false;
@@ -504,6 +571,7 @@ form.addEventListener("submit",async event=>{
  if(!validateForm())return;
 
  publishing=true;
+ uploadProgress.textContent="Preparing your business advert...";
  button.disabled=true;
  photoInput.disabled=true;
  button.textContent="Checking account...";
@@ -527,7 +595,9 @@ form.addEventListener("submit",async event=>{
   }
 
   const name=$("businessName").value.trim();
-  const category=$("businessCategory").value;
+  const category=categorySelect.value==="Other Businesses"
+   ?otherCategoryInput.value.trim()
+   :categorySelect.value;
   const region=$("region").value;
   const town=townSelect.value==="Other town / area"?otherTownInput.value.trim():townSelect.value;
   const description=$("description").value.trim();
@@ -550,7 +620,13 @@ form.addEventListener("submit",async event=>{
    title:name,
    listing_type:"Businesses",
    location:town+", "+region+", Ghana",
-   description:"Business category: "+category+"\n\n"+description,
+   description:"Business category: "+category+
+    "\\nDelivery available: "+deliveryAvailable.value+
+    (deliveryAvailable.value==="Yes"
+     ?"\\nDelivery amount (GH₵): "+deliveryFee.value+
+      "\\nDelivery amount negotiable: "+deliveryNegotiable.value
+     :"")+
+    "\\n\\n"+description,
    phone:phone,
    whatsapp:whatsapp||null,
    website:website||null,
@@ -574,6 +650,12 @@ form.addEventListener("submit",async event=>{
   saved=true;
 
   form.reset();
+  deliveryFeeWrap.classList.add("hidden");
+  deliveryNegotiableWrap.classList.add("hidden");
+  deliveryFee.required=false;
+  otherCategoryWrap.classList.add("hidden");
+  otherCategoryInput.required=false;
+  uploadProgress.textContent="";
   selectedPhotos=[];
   preview.innerHTML="";
   photoCount.textContent="No photos selected yet.";
@@ -592,14 +674,22 @@ form.addEventListener("submit",async event=>{
    await cleanupPhotos(uploadedPaths);
   }
 
-  showStatus(
-   "Unable to publish your business advert. "+
-   (error.message||"Please try again."),
-   "error"
-  );
+  let detail=error.message||"Please try again.";
+  if(/network|fetch|offline|failed to fetch/i.test(detail)){
+   detail="Please check your internet connection and try again.";
+  }else if(/JWT|token|session|not authenticated|auth/i.test(detail)){
+   detail="Your login session may have expired. Please log in again.";
+  }else if(/storage|upload/i.test(detail)){
+   detail="A business photo could not be uploaded. Check the photo and your connection. "+detail;
+  }else if(/row-level security|permission|not allowed|policy/i.test(detail)){
+   detail="Your account does not currently have permission to publish. Please contact OGARS support.";
+  }
+  uploadProgress.textContent="";
+  showStatus("Unable to publish your business advert. "+detail,"error");
 
  }finally{
   publishing=false;
+  if(!saved)uploadProgress.textContent="";
   button.disabled=false;
   photoInput.disabled=false;
   button.textContent="Publish Business Advert →";
