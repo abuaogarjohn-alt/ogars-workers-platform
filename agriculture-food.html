@@ -90,12 +90,12 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:
 .category-note{font-size:10px;color:var(--muted);margin:7px 0}
 
 /* ADVERT CARDS — SAME AS HOME & LIVING */
-.products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}
 .product-card{
   min-width:0;background:#fff;border:1px solid var(--border);
-  border-radius:10px;overflow:hidden;box-shadow:0 2px 7px rgba(0,0,0,.05)
+  border-radius:9px;overflow:hidden;box-shadow:0 2px 7px rgba(0,0,0,.05);display:flex;flex-direction:column
 }
-.image-wrap{height:125px;background:#f2edff;position:relative}
+.image-wrap{height:105px;background:#f2edff;position:relative;flex:0 0 auto}
 .product-image{width:100%;height:100%;object-fit:cover;display:block}
 .no-image{
   width:100%;height:100%;display:flex;align-items:center;
@@ -106,16 +106,16 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:
   padding:3px 6px;border-radius:10px;font-size:8px;font-weight:bold;
   max-width:calc(100% - 10px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap
 }
-.product-content{padding:7px}
-.product-name{margin:0;font-size:12px;line-height:1.3;overflow-wrap:anywhere}
-.price{color:var(--purple);font-weight:900;font-size:14px;margin-top:4px}
+.product-content{padding:6px;display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.product-name{margin:0;font-size:11px;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
+.price{color:var(--purple);font-weight:900;font-size:11px;line-height:1.2;margin:0;overflow-wrap:anywhere}
 .purpose{font-size:9px;color:var(--dark);font-weight:bold;margin-top:3px}
 .description{
   color:var(--muted);font-size:10px;margin-top:5px;line-height:1.4;
   overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;
   -webkit-box-orient:vertical;overflow:hidden;white-space:pre-line
 }
-.business{border-top:1px solid var(--border);margin-top:6px;padding-top:5px;font-size:9px;overflow-wrap:anywhere}
+.business{border:0;margin:0;padding:0;font-size:9px;line-height:1.25;overflow-wrap:anywhere;color:var(--muted)}
 .delivery{margin-top:5px;padding:5px;border-radius:5px;background:#f6f2ff;color:#55427f;font-size:9px}
 
 /* CONTACT AND SHARE BUTTONS */
@@ -134,7 +134,7 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:
 .share-button{background:#eee9fb;color:var(--dark)}
 .details-button{
   display:flex;justify-content:center;align-items:center;width:100%;
-  min-height:30px;margin-top:6px;padding:5px;border-radius:6px;
+  min-height:29px;margin-top:auto;padding:5px;border-radius:6px;
   background:var(--dark);color:#fff;text-decoration:none;
   text-align:center;font-size:10px;font-weight:bold
 }
@@ -184,11 +184,13 @@ footer{background:#211b36;color:#e1dced;text-align:center;padding:17px 10px;font
   .product-content{padding:9px}
 }
 @media(max-width:600px){
-  .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-  .image-wrap{height:110px}
-  .product-content{padding:6px}
-  .product-name{font-size:11px}
-  .price{font-size:13px}
+  .products{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .image-wrap{height:clamp(68px,22vw,105px)}
+  .product-content{padding:5px;gap:4px}
+  .product-name{font-size:10px;line-height:1.22}
+  .price{font-size:10px}
+  .business{font-size:8px}
+  .details-button{font-size:9px;min-height:28px}
   .button-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
   .button{font-size:8px;padding:4px 1px}
   .shortcut-icon{height:42px;font-size:23px}
@@ -657,8 +659,7 @@ function createProductCard(advert){
     imageHtml=`
       <img class="product-image"
         src="${escapeHtml(photo)}"
-        alt="${escapeHtml(advert.title||"Agriculture & Food advert")}"
-        loading="lazy"
+        alt="${escapeHtml(advert.title||"Agriculture & Food advert")}" loading="lazy"
         onerror="this.outerHTML='<div class=&quot;no-image&quot;>🌾</div>'">
     `;
   }
@@ -667,111 +668,17 @@ function createProductCard(advert){
   detailsUrl.searchParams.set("id",advert.id);
   detailsUrl.searchParams.set("from","agriculture-food.html");
 
-  const shareUrl=detailsUrl.href;
-
-  let buttons="";
-
-  if(whatsapp){
-
-    const number=cleanPhoneNumber(whatsapp);
-
-    if(number){
-
-      const message=encodeURIComponent(
-        'Hello, I saw your "'+
-        (advert.title||"Agriculture & Food advert")+
-        '" on OGARS MARKET. Is it still available?'
-      );
-
-      buttons+=`
-        <a class="button whatsapp"
-          href="https://wa.me/${escapeHtml(number)}?text=${message}"
-          target="_blank"
-          rel="noopener noreferrer">💬 WhatsApp</a>`;
-    }
-  }
-
-  if(phone){
-    buttons+=`
-      <a class="button call"
-        href="tel:${escapeHtml(phone)}">📞 Call</a>`;
-  }
-
-  buttons+=`
-    <button class="button share-button" type="button">↗ Share</button>`;
-
-  const extra=[];
-
-  if(details["product / service type"])
-    extra.push(details["product / service type"]);
-
-  if(details["product name"])
-    extra.push(details["product name"]);
-
-  if(details["unit / package"])
-    extra.push(details["unit / package"]);
-
-  if(details["quantity available"])
-    extra.push("Quantity: "+details["quantity available"]);
-
-  if(details["freshness / product state"])
-    extra.push(details["freshness / product state"]);
-
   card.innerHTML=`
-
-    <div class="image-wrap">
-      ${imageHtml}
-      <div class="category-badge">
-        ${escapeHtml(parsed.category)}
-      </div>
-    </div>
-
+    <div class="image-wrap">${imageHtml}</div>
     <div class="product-content">
-
-      <h2 class="product-name">
-        ${escapeHtml(advert.title||"Agriculture & Food advert")}
-      </h2>
-
-      <div class="price">
-        ${escapeHtml(priceText)}
-      </div>
-
-      <div class="purpose">
-        ${escapeHtml(parsed.purpose||"For sale")}
-      </div>
-
-      ${parsed.publicDescription
-        ?`<div class="description">${escapeHtml(parsed.publicDescription)}</div>`
-        :""}
-
-      ${extra.length
-        ?`<div class="description">${extra.map(escapeHtml).join(" · ")}</div>`
-        :""}
-
-      <div class="business">
-        ${trusted?'<strong style="color:#16834b">✓ Trusted seller</strong><br>':""}
-        📍 ${escapeHtml(advert.location||"Ghana")}
-      </div>
-
-      <div class="delivery">
-        ${photos.length
-          ?"📷 "+photos.length+" photo(s)"
-          :"📷 No photo uploaded"}
-      </div>
-
-      <a class="details-button"
-        href="${escapeHtml(detailsUrl.href)}">
-        View Advert
-      </a>
-
-      ${buttons?`<div class="button-row">${buttons}</div>`:""}
-
+      <h2 class="product-name">${escapeHtml(advert.title||"Agriculture & Food advert")}</h2>
+      <div class="price">${escapeHtml(priceText)}</div>
+      <div class="business">📍 ${escapeHtml(advert.location||"Ghana")}</div>
+      <a class="details-button" href="${escapeHtml(detailsUrl.href)}">View Advert</a>
     </div>
   `;
 
-  card.querySelector(".share-button").addEventListener("click",()=>{
-    shareAdvert(advert.title,shareUrl);
-  });
+  return card;
 
   return card;
 }
