@@ -184,21 +184,19 @@ footer{background:#211b36;color:#e1dced;text-align:center;padding:17px 10px;font
   .product-content{padding:9px}
 }
 @media(max-width:600px){
-  .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-  .image-wrap{height:110px}
+  .products{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .image-wrap{height:105px}
   .product-content{padding:6px}
-  .product-name{font-size:11px}
-  .price{font-size:13px}
+  .product-name{font-size:11px;line-height:1.25}
+  .price{font-size:12px}
+  .business{font-size:9px;line-height:1.25}
+  .details-button{font-size:9px;min-height:29px}
   .button-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
   .button{font-size:8px;padding:4px 1px}
   .tile-icon{height:42px;font-size:23px}
   .tile{font-size:9px}
   .search-button-row{grid-template-columns:1fr}
   .search-button{min-height:35px}
-}
-@media(max-width:340px){
-  .products{grid-template-columns:1fr}
-  .image-wrap{height:170px}
 }
 </style>
 </head>
@@ -400,7 +398,7 @@ function getPrice(advert){
   }
 
   const description=String(advert.description||"");
-  const match=description.match(/(?:Price|Maximum budget)\s*\(GH₵\)\s*:\s*([0-9,.]+)/i);
+  const match=description.match(/(?:Price|Minimum price|Selling price|Asking price|Maximum budget)\s*\(GH₵\)\s*:\s*([0-9,.]+)/i);
 
   if(match){
     const value=Number(match[1].replace(/,/g,""));
@@ -507,94 +505,28 @@ async function shareAdvert(title,url){
 function createProductCard(advert){
   const card=document.createElement("article");
   card.className="product-card";
-
   const photos=getPhotos(advert);
   const photo=photos[0]||"";
-  const category=phoneCategoryOf(advert);
   const price=getPrice(advert);
-  const phone=advert.phone||"";
-  const whatsapp=advert.whatsapp||phone;
-
-  let priceText="Price on request";
-  if(price!==null){
-    priceText="GH₵"+price.toLocaleString("en-GH",{
-      minimumFractionDigits:2,
-      maximumFractionDigits:2
-    });
-  }
-
+  const priceText=price!==null
+    ?"GH₵"+price.toLocaleString("en-GH",{minimumFractionDigits:2,maximumFractionDigits:2})
+    :"Price on request";
   let imageHtml='<div class="no-image">📱</div>';
-
   if(photo){
-    imageHtml=`
-      <img class="product-image"
-        src="${escapeHtml(photo)}"
-        alt="${escapeHtml(advert.title||"Phone or tablet")}"
-        loading="lazy"
-        onerror="this.outerHTML='<div class=&quot;no-image&quot;>📱</div>'">
-    `;
+    imageHtml=`<img class="product-image" src="${escapeHtml(photo)}"
+      alt="${escapeHtml(advert.title||"Phone or tablet")}" loading="lazy"
+      onerror="this.outerHTML='<div class=&quot;no-image&quot;>📱</div>'">`;
   }
-
   const detailsUrl=new URL("discover-details.html",window.location.href);
   detailsUrl.searchParams.set("id",advert.id);
-
-  let buttons="";
-
-  if(whatsapp){
-    const number=cleanPhoneNumber(whatsapp);
-
-    if(number){
-      const message=encodeURIComponent(
-        'Hello, I saw your "'+(advert.title||"Phones & Tablets advert")+
-        '" on OGARS MARKET. Is it still available?'
-      );
-
-      buttons+=`
-        <a class="button whatsapp"
-          href="https://wa.me/${escapeHtml(number)}?text=${message}"
-          target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>
-      `;
-    }
-  }
-
-  if(phone){
-    buttons+=`
-      <a class="button call" href="tel:${escapeHtml(phone)}">📞 Call</a>
-    `;
-  }
-
-  buttons+=`<button class="button share-button" type="button">↗ Share</button>`;
-
   card.innerHTML=`
-    <div class="image-wrap">
-      ${imageHtml}
-      <div class="category-badge">${escapeHtml(category||"Phones & Tablets")}</div>
-    </div>
-
+    <div class="image-wrap">${imageHtml}</div>
     <div class="product-content">
       <h2 class="product-name">${escapeHtml(advert.title||"Phone or tablet advert")}</h2>
       <div class="price">${escapeHtml(priceText)}</div>
-      <div class="purpose">${escapeHtml(advert.location||"Ghana")}</div>
-
-      ${advert.description
-        ?`<div class="description">${escapeHtml(advert.description.split(/OGARS_PHONE_CATEGORY:|Phones & Tablets category:|subcategory:/i)[0].trim().slice(0,180))}</div>`
-        :""}
-
-      <div class="business">
-        📍 ${escapeHtml(advert.location||"Ghana")}
-        ${photos.length?`<br>📷 ${photos.length} photo(s)`:""}
-      </div>
-
+      <div class="business">📍 ${escapeHtml(advert.location||"Ghana")}</div>
       <a class="details-button" href="${escapeHtml(detailsUrl.href)}">View Advert</a>
-
-      <div class="button-row">${buttons}</div>
-    </div>
-  `;
-
-  card.querySelector(".share-button").addEventListener("click",()=>{
-    shareAdvert(advert.title,detailsUrl.href);
-  });
-
+    </div>`;
   return card;
 }
 
@@ -693,6 +625,7 @@ async function loadProducts(){
       "listing_type",
       'in.("Products & Goods","Phones & Tablets")'
     );
+    endpoint.searchParams.set("moderation_status","eq.approved");
     endpoint.searchParams.set("order","created_at.desc");
     endpoint.searchParams.set("limit","500");
 
