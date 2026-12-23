@@ -49,8 +49,8 @@
 .bottom-nav a,.bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;color:#777187;text-decoration:none;background:none;border:0;font:inherit;font-size:9px;font-weight:700;padding:3px 0;cursor:pointer}.nav-icon{font-size:18px;line-height:1.2}.bottom-nav .active{color:var(--dark)}.sell-icon{width:33px;height:26px;display:grid;place-items:center;background:var(--dark);color:#fff;border-radius:8px;font-size:20px;margin-top:-8px}
 footer{background:#211b36;color:#e1dced;text-align:center;padding:17px 10px 100px;font-size:10px}.footer-links{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 12px;margin-bottom:9px}.footer-links a{color:#fff;text-decoration:none;font-weight:bold}
 @media(min-width:851px){.job-image-wrap{height:160px}.job-content{padding:9px}}
-@media(max-width:600px){.hero{min-height:82px;padding:9px 12px;gap:9px}.hero-back{font-size:24px}.hero-icon-box{flex-basis:48px;width:48px;height:48px;border-radius:12px;font-size:25px}.hero h1{font-size:19px}.hero p{font-size:10px;margin-top:4px}.container{padding:8px 11px 95px}.search-panel{padding:9px;margin:8px 0 12px;border-radius:14px}.search-button-row{grid-template-columns:1fr;gap:6px}.search-button{width:100%;min-height:35px}.filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.category-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.shortcut{font-size:9px;padding:5px;min-height:0;border-radius:10px;gap:3px}.shortcut-icon{height:42px;font-size:23px;border-radius:7px}.shortcut small{font-size:9px}.jobs-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.job-image-wrap{height:110px}.job-content{padding:6px}.job-title{font-size:11px}.job-company{font-size:9px}.job-meta{font-size:9px;gap:4px}.job-description{font-size:9px}.job-card-actions{display:block}.job-contact-row{grid-template-columns:repeat(3,minmax(0,1fr))}.view-button,.job-contact-button{font-size:9px;min-height:30px}.jobs-heading h2{font-size:16px}}
-@media(max-width:360px){.filters{grid-template-columns:1fr}.category-grid{gap:5px}.shortcut{padding:4px}.shortcut-icon{height:38px}.jobs-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.hero{min-height:82px;padding:9px 12px;gap:9px}.hero-back{font-size:24px}.hero-icon-box{flex-basis:48px;width:48px;height:48px;border-radius:12px;font-size:25px}.hero h1{font-size:19px}.hero p{font-size:10px;margin-top:4px}.container{padding:8px 11px 95px}.search-panel{padding:9px;margin:8px 0 12px;border-radius:14px}.search-button-row{grid-template-columns:1fr;gap:6px}.search-button{width:100%;min-height:35px}.filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.category-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.shortcut{font-size:9px;padding:5px;min-height:0;border-radius:10px;gap:3px}.shortcut-icon{height:42px;font-size:23px;border-radius:7px}.shortcut small{font-size:9px}.jobs-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.job-image-wrap{height:110px}.job-content{padding:6px}.job-title{font-size:11px}.job-company{font-size:9px}.job-meta{font-size:9px;gap:4px}.job-description{font-size:9px}.job-card-actions{display:block}.job-contact-row{grid-template-columns:repeat(3,minmax(0,1fr))}.view-button,.job-contact-button{font-size:9px;min-height:30px}.jobs-heading h2{font-size:16px}.jobs-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;min-width:0}.job-card{min-width:0;max-width:100%}.job-image-wrap{height:100px}.job-content{padding:5px;min-width:0}.job-title{font-size:10px;line-height:1.25;overflow-wrap:anywhere;word-break:break-word}.job-meta{font-size:9px;gap:3px}.view-button{font-size:9px;padding:6px 2px;min-height:29px}}
+@media(max-width:360px){.filters{grid-template-columns:1fr}.category-grid{gap:5px}.shortcut{padding:4px}.shortcut-icon{height:38px}.jobs-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -109,73 +109,25 @@ function renderCard(job){
   const imageHtml=photo
     ?`<img class="job-image" src="${escapeHtml(photo)}" alt="${escapeHtml(job.title||"Job opportunity")}" loading="lazy">`
     :`<div class="job-no-image">💼</div>`;
-  const tags=[info.employment,info.arrangement,info.purpose].filter(Boolean).slice(0,3);
-  const description=cleanJobDescription(job.description);
   const returnTo=window.location.pathname+window.location.search+window.location.hash;
   const detailsUrl=job.id!=null
     ?`discover-details.html?id=${encodeURIComponent(job.id)}&returnTo=${encodeURIComponent(returnTo)}&returnLabel=${encodeURIComponent("Jobs & Employment")}`
     :"#";
-
-  const phone=String(job.phone||"").trim();
-  const whatsappRaw=String(job.whatsapp||job.phone||"").replace(/\\D/g,"");
-  let whatsappNumber=whatsappRaw;
-  if(whatsappNumber.startsWith("0")) whatsappNumber="233"+whatsappNumber.slice(1);
-  const whatsappUrl=whatsappNumber
-    ?`https://wa.me/${whatsappNumber}?text=${encodeURIComponent('Hello, I saw your "'+(job.title||info.role||"job advert")+'" on OGARS MARKET. Is this opportunity still available?')}`
-    :"";
-
-  let contactButtons="";
-  if(whatsappUrl){
-    contactButtons+=`<a class="job-contact-button whatsapp" href="${escapeHtml(whatsappUrl)}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>`;
-  }
-  if(phone){
-    contactButtons+=`<a class="job-contact-button call" href="tel:${escapeHtml(phone)}">📞 Call</a>`;
-  }
-  contactButtons+=`<button class="job-contact-button share-button" type="button">↗ Share</button>`;
-
   card.innerHTML=`
-    <div class="job-image-wrap">${imageHtml}<div class="job-category-badge">${escapeHtml(info.category||"Jobs & Employment")}</div></div>
+    <div class="job-image-wrap">${imageHtml}</div>
     <div class="job-content">
       <h3 class="job-title">${escapeHtml(job.title||info.role||"Job opportunity")}</h3>
-      <div class="job-company">${escapeHtml(info.company||"Employer / advertiser")}</div>
-      <div class="job-tags">${tags.map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join("")}</div>
       <div class="job-meta">
         <span>📍 ${escapeHtml(job.location||"Location not specified")}</span>
         <span>💰 ${escapeHtml(info.salary||"Pay not stated")}</span>
-        <span>👥 ${escapeHtml(info.positions?info.positions+" position(s)":"Positions not stated")}</span>
-        <span>🗓️ ${escapeHtml(dateLabel(job.created_at)||"Recently posted")}</span>
       </div>
-      ${description?`<div class="job-description">${escapeHtml(description)}</div>`:""}
-      <div class="job-card-actions">
-        <a class="view-button" href="${escapeHtml(detailsUrl)}" ${job.id==null?`aria-disabled="true"`:""}>View Advert</a>
-        <div class="job-contact-row">${contactButtons}</div>
-      </div>
+      <a class="view-button" href="${escapeHtml(detailsUrl)}" ${job.id==null?`aria-disabled="true"`:""}>View Advert</a>
     </div>`;
-
-  const shareButton=card.querySelector(".share-button");
-  shareButton.addEventListener("click",async()=>{
-    const shareUrl=new URL(detailsUrl,window.location.href).href;
-    const shareData={title:job.title||"Job opportunity on OGARS MARKET",text:"View this job opportunity on OGARS MARKET.",url:shareUrl};
-    try{
-      if(navigator.share){
-        await navigator.share(shareData);
-      }else if(navigator.clipboard&&navigator.clipboard.writeText){
-        await navigator.clipboard.writeText(shareUrl);
-        alert("Advert link copied. You can now share it.");
-      }else{
-        window.prompt("Copy this advert link:",shareUrl);
-      }
-    }catch(error){
-      if(error&&error.name!=="AbortError") {
-        try{window.prompt("Copy this advert link:",shareUrl);}catch(_){}
-      }
-    }
-  });
   return card;
 }
 function renderJobs(){const filtered=getFilteredJobs(),grid=$("jobsGrid");$("resultsCount").textContent=filtered.length+ (filtered.length===1?" opportunity found":" opportunities found");$("jobCount").textContent=filtered.length+" found";grid.replaceChildren();if(!filtered.length){grid.innerHTML=`<div class="empty-state"><strong>🔎 No matching job opportunities</strong>Try another keyword, region or employment type, or clear your filters.</div>`;return;}const frag=document.createDocumentFragment();filtered.forEach(j=>frag.appendChild(renderCard(j)));grid.appendChild(frag);}
 function showLoadError(error){console.error("OGARS jobs loading error:",error);$("resultsCount").textContent="Unable to load jobs";$("jobCount").textContent="Error";$("jobsGrid").innerHTML=`<div class="empty-state"><strong>Unable to load job opportunities</strong>${escapeHtml(error?.message||"Please check your connection and try again.")}<br><button class="retry-button" id="retryJobs" type="button">Try Again</button></div>`;$("retryJobs").addEventListener("click",loadJobs);}
-async function loadJobs(){const grid=$("jobsGrid");grid.innerHTML=`<div class="loading-state"><strong>💼 Loading job opportunities...</strong>Please wait while we connect to OGARS.</div>`;$("resultsCount").textContent="Connecting to OGARS...";$("jobCount").textContent="Loading...";try{const {data,error}=await supabaseClient.from("discover_listings").select("*").eq("listing_type","Jobs & Employment").eq("available",true).order("created_at",{ascending:false}).limit(200);if(error)throw error;allJobs=data||[];renderJobs();}catch(error){showLoadError(error);}}
+async function loadJobs(){const grid=$("jobsGrid");grid.innerHTML=`<div class="loading-state"><strong>💼 Loading job opportunities...</strong>Please wait while we connect to OGARS.</div>`;$("resultsCount").textContent="Connecting to OGARS...";$("jobCount").textContent="Loading...";try{const {data,error}=await supabaseClient.from("discover_listings").select("*").eq("listing_type","Jobs & Employment").eq("available",true).eq("moderation_status","approved").order("created_at",{ascending:false}).limit(200);if(error)throw error;allJobs=data||[];renderJobs();}catch(error){showLoadError(error);}}
 categoryButtons.forEach(button=>button.addEventListener("click",()=>{selectedCategory=button.dataset.category||"";categoryButtons.forEach(b=>{const active=b===button;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});$("categoryNote").textContent=selectedCategory&&selectedCategory!=="All Jobs"?"Showing "+selectedCategory+" opportunities.":"Showing all job opportunities.";renderJobs();$("jobListings").scrollIntoView({behavior:"smooth",block:"start"});}));
 $("searchButton").addEventListener("click",()=>{renderJobs();$("jobListings").scrollIntoView({behavior:"smooth",block:"start"});});$("jobSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();renderJobs();$("jobListings").scrollIntoView({behavior:"smooth",block:"start"});}});["region","employmentType"].forEach(id=>$(id).addEventListener("change",renderJobs));$("clearFilters").addEventListener("click",()=>{$("jobSearch").value="";$("region").value="";$("employmentType").value="";selectedCategory="";categoryButtons.forEach(b=>{b.classList.remove("active");b.setAttribute("aria-pressed","false");});$("categoryNote").textContent="Showing all job opportunities.";renderJobs();});
 loadJobs();
