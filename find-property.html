@@ -51,7 +51,7 @@ footer{background:#211b36;color:#e1dced;text-align:center;padding:17px 10px;font
 .bottom-nav a,.bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;color:#777187;text-decoration:none;background:none;border:0;font:inherit;font-size:9px;font-weight:700;padding:3px 0;cursor:pointer}
 .bottom-nav .nav-icon{font-size:18px;line-height:1.2}.bottom-nav .active{color:var(--dark)}.bottom-nav .sell-icon{width:33px;height:26px;display:grid;place-items:center;background:var(--dark);color:#fff;border-radius:8px;font-size:20px;margin-top:-8px}
 @media(min-width:851px){.image-wrap{height:160px}.product-content{padding:9px}}
-@media(max-width:600px){.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.image-wrap{height:110px}.product-content{padding:6px}.product-name{font-size:11px}.price{font-size:13px}.button-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}.button{font-size:8px;padding:4px 1px}.shortcut-icon{height:42px;font-size:23px}.shortcut{font-size:9px}.search-button-row{grid-template-columns:1fr}.search-button{min-height:35px}}
+@media(max-width:600px){.products{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.image-wrap{height:105px}.product-content{padding:6px}.product-name{font-size:11px;line-height:1.25}.price{font-size:12px}.business{font-size:9px;line-height:1.25}.details-button{font-size:9px;min-height:29px}.button-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}.button{font-size:8px;padding:4px 1px}.shortcut-icon{height:42px;font-size:23px}.shortcut{font-size:9px}.search-button-row{grid-template-columns:1fr}.search-button{min-height:35px}}
 </style>
 </head>
 <body>
@@ -115,11 +115,11 @@ let allProperties=[];let sellerMap={};let selectedCategory="";
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"})[c]);}
 function parseProperty(advert){
 const details={};const publicLines=[];const lines=String(advert.description||"").split(/\r?\n/);
-const knownFields=["property category","region","town / area","specific location","property condition","bedrooms","bathrooms","toilets","furnishing","parking spaces","advance payment / duration","availability","ownership / documentation","land size","land condition","land topography","road access","documentation","ownership","room type","number of rooms","bathroom arrangement","commercial property type","floor area / size","number of rooms / units","floor / storey","facilities","nightly rate (gh₵)","accommodation type","bedrooms / rooms","preferred bedrooms","property wanted","budget (gh₵)","preferred location","when do you need it?","rent amount (gh₵)","payment period","asking price (gh₵)"];
+const knownFields=["property category","region","town / area","specific location","property condition","bedrooms","bathrooms","toilets","furnishing","parking spaces","advance payment / duration","availability","ownership / documentation","land size","land condition","land topography","road access","documentation","ownership","room type","number of rooms","bathroom arrangement","commercial property type","floor area / size","number of rooms / units","floor / storey","facilities","nightly rate (gh₵)","accommodation type","bedrooms / rooms","preferred bedrooms","property wanted","budget (gh₵)","preferred location","when do you need it?","rent amount (gh₵)","payment period","asking price (gh₵)","price (gh₵)","minimum price (gh₵)","selling price (gh₵)"];
 for(const line of lines){const text=line.trim();if(!text)continue;const colon=text.indexOf(":");if(colon>0){const label=text.slice(0,colon).trim().toLowerCase();const value=text.slice(colon+1).trim();if(value)details[label]=value;}const label=colon>0?text.slice(0,colon).trim().toLowerCase():"";if(knownFields.includes(label))continue;publicLines.push(text);}
 const category=details["property category"]||"";let purpose="";
 if(category==="Property Wanted")purpose="Wanted";else if(["Houses for Rent","Apartments for Rent","Rooms for Rent","Commercial Property","Short Stay / Guest House"].includes(category))purpose="Rent";else if(["Houses for Sale","Land for Sale"].includes(category))purpose="Sale";
-let priceValue="";let priceKey="";const priceFields=["rent amount (gh₵)","asking price (gh₵)","nightly rate (gh₵)","budget (gh₵)"];
+let priceValue="";let priceKey="";const priceFields=["rent amount (gh₵)","asking price (gh₵)","price (gh₵)","minimum price (gh₵)","selling price (gh₵)","nightly rate (gh₵)","budget (gh₵)"];
 for(const key of priceFields){if(details[key]){priceValue=details[key];priceKey=key;break;}}
 const numericPrice=priceValue?Number(priceValue.replace(/,/g,"").replace(/[^\d.]/g,"")):null;
 return{details,category,purpose,priceValue,priceKey,price:Number.isFinite(numericPrice)?numericPrice:null,publicDescription:publicLines.join("\n").trim()};
@@ -129,15 +129,28 @@ function cleanPhone(phone){let value=String(phone||"").replace(/[^\d+]/g,"");if(
 function isActive(advert){if(advert.available===false)return false;if(advert.is_active===false||advert.active===false)return false;const status=String(advert.status||"").toLowerCase();if(["inactive","expired","deactivated","removed","closed"].includes(status))return false;if(advert.expires_at){const expiry=new Date(advert.expires_at).getTime();if(Number.isFinite(expiry)&&expiry<=Date.now())return false;}return true;}
 function getPriceLabel(property){if(property.priceKey==="rent amount (gh₵)")return"Rent";if(property.priceKey==="asking price (gh₵)")return"Asking price";if(property.priceKey==="nightly rate (gh₵)")return"Per night";if(property.priceKey==="budget (gh₵)")return"Budget";return"";}
 function createPropertyCard(advert){
-const card=document.createElement("article");card.className="product-card";const details=advert.parsed.details;const photos=getPhotos(advert);const photo=photos[0]||"";const phone=advert.phone||"";const whatsapp=advert.whatsapp||phone;const trusted=sellerMap[String(advert.user_id)]?.is_trusted===true;
-let priceText="Contact owner";if(advert.parsed.priceValue)priceText="GH₵ "+advert.parsed.priceValue;
-const purposeText=advert.parsed.purpose==="Rent"?"For Rent":advert.parsed.purpose==="Sale"?"For Sale":advert.parsed.purpose==="Wanted"?"Property Wanted":"";
-let imageHtml='<div class="no-image">⌂</div>';if(photo){imageHtml=`<img class="product-image" src="${escapeHtml(photo)}" alt="${escapeHtml(advert.title||"Property advert")}" loading="lazy" onerror="this.outerHTML='<div class=&quot;no-image&quot;>⌂</div>'">`;}
-const propertyUrl=new URL("property-details.html",location.href);propertyUrl.searchParams.set("id",advert.id);
-const extra=[];if(details.bedrooms)extra.push(details.bedrooms+" bedrooms");if(details["bedrooms / rooms"])extra.push(details["bedrooms / rooms"]+" rooms");if(details["preferred bedrooms"])extra.push("Preferred: "+details["preferred bedrooms"]+" bedrooms");if(details["land size"])extra.push("Land: "+details["land size"]);if(details["payment period"])extra.push(details["payment period"]);if(details["advance payment / duration"])extra.push(details["advance payment / duration"]);
-let buttons="";const number=cleanPhone(whatsapp);if(number){const message=encodeURIComponent("Hello, I saw your property advert on OGARS MARKET: "+(advert.title||"Property listing")+". Is it still available?");buttons+=`<a class="button whatsapp" href="https://wa.me/${escapeHtml(number)}?text=${message}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>`;}if(phone)buttons+=`<a class="button call" href="tel:${escapeHtml(phone)}">📞 Call</a>`;buttons+=`<button class="button share-button" type="button">↗ Share</button>`;
-card.innerHTML=`<div class="image-wrap">${imageHtml}<div class="category-badge">${escapeHtml(advert.parsed.category)}</div></div><div class="product-content"><h2 class="product-name">${escapeHtml(advert.title||"Property advert")}</h2><div class="price">${escapeHtml(priceText)}${getPriceLabel(advert.parsed)?` <small style="font-size:9px">${escapeHtml(getPriceLabel(advert.parsed))}</small>`:""}</div><div class="purpose">${escapeHtml(purposeText)}</div>${advert.parsed.publicDescription?`<div class="description">${escapeHtml(advert.parsed.publicDescription)}</div>`:""}${extra.length?`<div class="description">${extra.map(escapeHtml).join(" · ")}</div>`:""}<div class="business">${trusted?'<strong style="color:#16834b">✓ Trusted seller</strong><br>':""}📍 ${escapeHtml(advert.location||"Ghana")}</div><div class="delivery">📷 ${photos.length} photo(s)</div><a class="details-button" href="${escapeHtml(propertyUrl.href)}">View Advert</a>${buttons?`<div class="button-row">${buttons}</div>`:""}</div>`;
-card.querySelector(".share-button").addEventListener("click",()=>shareProperty(advert.title,propertyUrl.href));return card;
+const card=document.createElement("article");
+card.className="product-card";
+const photos=getPhotos(advert);
+const photo=photos[0]||"";
+let imageHtml='<div class="no-image">⌂</div>';
+if(photo){
+ imageHtml=`<img class="product-image" src="${escapeHtml(photo)}" alt="${escapeHtml(advert.title||"Property advert")}" loading="lazy" onerror="this.outerHTML='<div class=&quot;no-image&quot;>⌂</div>'">`;
+}
+const propertyUrl=new URL("property-details.html",location.href);
+propertyUrl.searchParams.set("id",advert.id);
+const priceText=advert.parsed.priceValue
+ ? "GH₵ "+advert.parsed.priceValue
+ : "Contact owner";
+card.innerHTML=`
+ <div class="image-wrap">${imageHtml}</div>
+ <div class="product-content">
+  <h2 class="product-name">${escapeHtml(advert.title||"Property advert")}</h2>
+  <div class="price">${escapeHtml(priceText)}</div>
+  <div class="business">📍 ${escapeHtml(advert.location||"Ghana")}</div>
+  <a class="details-button" href="${escapeHtml(propertyUrl.href)}">View Advert</a>
+ </div>`;
+return card;
 }
 async function shareProperty(title,url){const data={title:"OGARS Property Advert",text:"Have a look at this property on OGARS MARKET:",url};try{if(navigator.share)await navigator.share(data);else if(navigator.clipboard){await navigator.clipboard.writeText(url);alert("Property link copied. You can now share it.");}else{window.prompt("Copy this property link:",url);}}catch(error){if(error.name!=="AbortError")console.error("Share failed:",error);}}
 function getFilteredProperties(){
@@ -149,7 +162,7 @@ function filterProperties(){displayProperties(getFilteredProperties());}
 function showError(title,detail){$("results-count").textContent="Unable to load property adverts";$("products").innerHTML=`<div class="message"><strong>${escapeHtml(title)}</strong><div>${escapeHtml(detail)}</div><button class="retry-button" type="button" onclick="loadProperties()">Try Again</button></div>`;}
 async function loadProperties(){
 $("results-count").textContent="Connecting to OGARS MARKET...";$("products").innerHTML='<div class="message"><strong>Loading property adverts...</strong>Please wait while we connect to OGARS MARKET.</div>';
-try{if(!window.supabase)throw new Error("The Supabase library did not load. Please check your internet connection and refresh.");const{data,error}=await db.from("discover_listings").select("*").eq("listing_type","Property").order("created_at",{ascending:false}).limit(500);if(error)throw error;
+try{if(!window.supabase)throw new Error("The Supabase library did not load. Please check your internet connection and refresh.");const{data,error}=await db.from("discover_listings").select("*").eq("listing_type","Property").eq("moderation_status","approved").order("created_at",{ascending:false}).limit(500);if(error)throw error;
 allProperties=(data||[]).filter(isActive).map(advert=>({...advert,parsed:parseProperty(advert)})).filter(advert=>categories.includes(advert.parsed.category));
 const ids=[...new Set(allProperties.map(p=>p.user_id).filter(Boolean))];sellerMap={};if(ids.length){const{data:profiles,error:profileError}=await db.from("user_profiles").select("id,is_trusted").in("id",ids);if(!profileError&&profiles)profiles.forEach(profile=>sellerMap[String(profile.id)]=profile);}filterProperties();
 }catch(error){console.error("OGARS Property error:",error);showError("Unable to load property adverts",error.message||"Please check your internet connection and try again.");}}
