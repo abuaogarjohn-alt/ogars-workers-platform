@@ -177,7 +177,7 @@ footer{background:#211b36;color:#e1dced;text-align:center;padding:17px 10px;font
   .product-content{padding:9px}
 }
 @media(max-width:600px){
-  .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .products{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
   .image-wrap{height:110px}
   .product-content{padding:6px}
   .product-name{font-size:11px}
@@ -188,6 +188,17 @@ footer{background:#211b36;color:#e1dced;text-align:center;padding:17px 10px;font
   .shortcut{font-size:9px}
   .search-button-row{grid-template-columns:1fr}
   .search-button{min-height:35px}
+}
+
+@media(max-width:600px){
+  .products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;min-width:0}
+  .product-card{min-width:0;max-width:100%}
+  .image-wrap{height:100px}
+  .product-content{padding:5px;min-width:0}
+  .product-name{font-size:10px;line-height:1.25;overflow-wrap:anywhere;word-break:break-word}
+  .price{font-size:11px}
+  .business{font-size:9px;overflow-wrap:anywhere}
+  .details-button{font-size:9px;padding:6px 2px;min-height:29px}
 }
 </style>
 </head>
@@ -353,7 +364,7 @@ function parseAdvert(advert){
     publicLines.push(text);
   }
 
-  const priceValue=details["price (gh₵)"]||details["maximum budget (gh₵)"]||"";
+  const priceValue=details["price (gh₵)"]||details["minimum price (gh₵)"]||details["selling price (gh₵)"]||details["asking price (gh₵)"]||details["maximum budget (gh₵)"]||details["price"]||details["selling price"]||details["asking price"]||"";
   const numericPrice=Number(String(priceValue).replace(/,/g,""));
 
   return{
@@ -403,6 +414,7 @@ async function loadProducts(){
     const {data,error}=await db.from("discover_listings")
       .select("*")
       .eq("listing_type","Products & Goods")
+      .eq("moderation_status","approved")
       .order("created_at",{ascending:false})
       .limit(500);
 
@@ -497,96 +509,25 @@ async function shareAdvert(title,url){
 function createProductCard(advert){
   const card=document.createElement("article");
   card.className="product-card";
-
   const parsed=advert.parsed;
   const photos=getPhotos(advert);
   const photo=photos[0]||"";
-  const phone=advert.phone||"";
-  const whatsapp=advert.whatsapp||phone;
-  const trusted=sellerMap[String(advert.user_id)]?.is_trusted===true;
-
-  let priceText="Price on request";
-  if(parsed.price!==null){
-    priceText="GH₵"+parsed.price.toLocaleString("en-GH",{
-      minimumFractionDigits:2,maximumFractionDigits:2
-    });
+  let priceText="Price not stated";
+  if(parsed.price!==null&&Number.isFinite(parsed.price)){
+    priceText="GH₵"+parsed.price.toLocaleString("en-GH",{minimumFractionDigits:2,maximumFractionDigits:2});
   }
-
   let imageHtml='<div class="no-image">🛍️</div>';
   if(photo){
-    imageHtml=`
-      <img class="product-image"
-        src="${escapeHtml(photo)}"
-        alt="${escapeHtml(advert.title||"Products & Goods advert")}"
-        loading="lazy"
-        onerror="this.outerHTML='<div class=&quot;no-image&quot;>🛍️</div>'">
-    `;
+    imageHtml=`<img class="product-image" src="${escapeHtml(photo)}" alt="${escapeHtml(advert.title||"Products & Goods advert")}" loading="lazy" onerror="this.outerHTML='<div class=&quot;no-image&quot;>🛍️</div>'">`;
   }
-
   const detailsUrl=new URL("discover-details.html",location.href);
   detailsUrl.searchParams.set("id",advert.id);
-  const shareUrl=detailsUrl.href;
-
-  let buttons="";
-
-  if(whatsapp){
-    const number=cleanPhoneNumber(whatsapp);
-    if(number){
-      const message=encodeURIComponent(
-        'Hello, I saw your "'+(advert.title||"Products & Goods advert")+
-        '" on OGARS MARKET. Is it still available?'
-      );
-      buttons+=`
-        <a class="button whatsapp"
-          href="https://wa.me/${escapeHtml(number)}?text=${message}"
-          target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>`;
-    }
-  }
-
-  if(phone){
-    buttons+=`<a class="button call" href="tel:${escapeHtml(phone)}">📞 Call</a>`;
-  }
-
-  buttons+=`<button class="button share-button" type="button">↗ Share</button>`;
-
-  card.innerHTML=`
-    <div class="image-wrap">
-      ${imageHtml}
-      <div class="category-badge">${escapeHtml(parsed.category)}</div>
-    </div>
-
-    <div class="product-content">
-      <h2 class="product-name">${escapeHtml(advert.title||"Products & Goods advert")}</h2>
-      <div class="price">${escapeHtml(priceText)}</div>
-      <div class="purpose">${escapeHtml(parsed.purpose||"For sale")}</div>
-
-      ${parsed.publicDescription
-        ?`<div class="description">${escapeHtml(parsed.publicDescription)}</div>`:""}
-
-      <div class="business">
-        ${trusted?'<strong style="color:#16834b">✓ Trusted seller</strong><br>':""}
-        📍 ${escapeHtml(advert.location||"Ghana")}
-      </div>
-
-      <div class="delivery">
-        ${photos.length?"📷 "+photos.length+" photo(s)":"📷 No photo uploaded"}
-      </div>
-
-      <a class="details-button" href="${escapeHtml(detailsUrl.href)}">View Advert</a>
-
-      ${buttons?`<div class="button-row">${buttons}</div>`:""}
-    </div>
-  `;
-
-  const shareButton=card.querySelector(".share-button");
-  shareButton.addEventListener("click",()=>{
-    shareAdvert(advert.title,shareUrl);
-  });
-
+  card.innerHTML=`<div class="image-wrap">${imageHtml}</div><div class="product-content"><h2 class="product-name">${escapeHtml(advert.title||"Products & Goods advert")}</h2><div class="price">${escapeHtml(priceText)}</div><div class="business">📍 ${escapeHtml(advert.location||"Ghana")}</div><a class="details-button" href="${escapeHtml(detailsUrl.href)}">View Advert</a></div>`;
   return card;
 }
 
 /* DISPLAY ADVERTS */
+
 function displayProducts(products){
   $("results-count").textContent=products.length+(products.length===1?" advert found":" adverts found");
 
