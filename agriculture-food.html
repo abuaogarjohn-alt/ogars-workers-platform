@@ -475,6 +475,8 @@ async function loadProducts(){
     const {data,error}=await db.from("discover_listings")
       .select("*")
       .eq("listing_type","Agriculture & Food")
+      // Public category pages must only display adverts approved by admin.
+      .eq("moderation_status","approved")
       .order("created_at",{ascending:false})
       .limit(500);
 
