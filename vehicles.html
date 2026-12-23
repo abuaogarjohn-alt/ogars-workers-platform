@@ -202,11 +202,13 @@ footer{background:#211b36;color:#e1dced;text-align:center;padding:17px 10px;font
   .product-content{padding:9px}
 }
 @media(max-width:600px){
-  .products{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-  .image-wrap{height:110px}
+  .products{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .image-wrap{height:105px}
   .product-content{padding:6px}
-  .product-name{font-size:11px}
-  .price{font-size:13px}
+  .product-name{font-size:11px;line-height:1.25}
+  .price{font-size:12px}
+  .business{font-size:9px;line-height:1.25}
+  .details-button{font-size:9px;min-height:29px}
   .button-row{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
   .button{font-size:8px;padding:4px 1px}
   .shortcut-icon{height:42px;font-size:23px}
@@ -441,9 +443,10 @@ function numericValue(value){
 
 function extractPrice(details,row){
   const fromDetails=findDetail(details,[
-    "price (gh₵)","price (ghc)","price (gh₵ per month)",
-    "rental price (gh₵)","price","asking price (gh₵)",
-    "starting price (gh₵)"
+    "price (gh₵)","price (ghc)","minimum price (gh₵)",
+    "selling price (gh₵)","asking price (gh₵)",
+    "price (gh₵ per month)","rental price (gh₵)",
+    "starting price (gh₵)","price","maximum budget (gh₵)"
   ]);
   if(fromDetails){
     const match=fromDetails.match(/[\d,]+(?:\.\d+)?/);
@@ -586,10 +589,6 @@ function createVehicleCard(v){
   card.className="product-card";
 
   const photo=v.images[0]||"";
-  const trusted=sellerMap[String(v.raw.user_id)]?.is_trusted===true;
-  const phone=v.phone;
-  const whatsapp=v.whatsapp||phone;
-
   let imageHtml='<div class="no-image">🚘</div>';
   if(photo){
     imageHtml=`
@@ -601,44 +600,16 @@ function createVehicleCard(v){
 
   const detailsUrl=new URL("discover-details.html",location.href);
   detailsUrl.searchParams.set("id",v.id);
-  const shareUrl=detailsUrl.href;
-
-  let buttons="";
-  if(whatsapp){
-    const number=cleanPhoneNumber(whatsapp);
-    if(number){
-      const message=encodeURIComponent(
-        'Hello, I saw your "'+v.title+'" on OGARS MARKET. Is it still available?'
-      );
-      buttons+=`<a class="button whatsapp" href="https://wa.me/${escapeHtml(number)}?text=${message}" target="_blank" rel="noopener noreferrer">💬 WhatsApp</a>`;
-    }
-  }
-  if(phone)buttons+=`<a class="button call" href="tel:${escapeHtml(phone)}">📞 Call</a>`;
-  buttons+=`<button class="button share-button" type="button">↗ Share</button>`;
 
   card.innerHTML=`
-    <div class="image-wrap">
-      ${imageHtml}
-      <div class="category-badge">${escapeHtml(v.subcategory||categoryNames[v.category]||"Vehicle advert")}</div>
-    </div>
+    <div class="image-wrap">${imageHtml}</div>
     <div class="product-content">
       <h2 class="product-name">${escapeHtml(v.title)}</h2>
       <div class="price">${escapeHtml(formatMoney(v.price))}</div>
-      <div class="purpose">${escapeHtml(v.purpose||"For sale")}</div>
-      ${v.description?`<div class="description">${escapeHtml(v.description)}</div>`:""}
-      <div class="business">
-        ${trusted?'<strong style="color:#16834b">✓ Trusted seller</strong><br>':""}
-        📍 ${escapeHtml(v.location||"Ghana")}
-      </div>
-      <div class="delivery">
-        ${v.images.length?"📷 "+v.images.length+" photo(s)":"📷 No photo uploaded"}
-      </div>
+      <div class="business">📍 ${escapeHtml(v.location||"Ghana")}</div>
       <a class="details-button" href="${escapeHtml(detailsUrl.href)}">View Advert</a>
-      <div class="button-row">${buttons}</div>
     </div>
   `;
-
-  card.querySelector(".share-button").addEventListener("click",()=>shareAdvert(v.title,shareUrl));
   return card;
 }
 
@@ -779,6 +750,7 @@ async function loadVehicles(){
   try{
     const {data,error}=await db.from("discover_listings")
       .select("*")
+      .eq("moderation_status","approved")
       .order("created_at",{ascending:false})
       .limit(1000);
 
