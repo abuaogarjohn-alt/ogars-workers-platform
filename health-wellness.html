@@ -214,10 +214,10 @@ footer{background:#211b36;color:#e1dced;text-align:center;padding:17px 10px;font
 
 <section class="hero">
   <a href="explore.html" class="hero-back" aria-label="Back to Explore">‹</a>
-  <div class="hero-icon-box">🧰</div>
+  <div class="hero-icon-box">🏥</div>
   <div class="hero-copy">
-    <h1>Skilled Workers &amp; Services</h1>
-    <p>Find skilled professionals and reliable services across Ghana</p>
+    <h1>Health &amp; Wellness</h1>
+    <p>Discover healthcare providers, medical services and wellness businesses across Ghana</p>
   </div>
 </section>
 
@@ -225,7 +225,7 @@ footer{background:#211b36;color:#e1dced;text-align:center;padding:17px 10px;font
 
 <section class="search-panel">
   <div class="search-button-row">
-    <input type="search" id="product-search" placeholder="Search plumbers, electricians, cleaning, beauty..." autocomplete="off">
+    <input type="search" id="product-search" placeholder="Search hospitals, doctors, pharmacies, labs..." autocomplete="off">
     <button type="button" class="search-button" id="search-button">⌕ Search</button>
   </div>
 
@@ -265,29 +265,28 @@ footer{background:#211b36;color:#e1dced;text-align:center;padding:17px 10px;font
 </section>
 
 <section class="electronics-intro">
-  <h2>Skilled Workers &amp; Services Categories</h2>
-  <p>Choose a category to explore available skills and services.</p>
+  <h2>Health &amp; Wellness Categories</h2>
+  <p>Choose a category to explore healthcare, medical and wellness services.</p>
 </section>
 
-<section class="electronics-shortcuts" aria-label="Skilled Workers and Services categories">
-<button class="shortcut" type="button" data-subcategory="Building, Construction & Repairs"><span class="shortcut-icon">🧱🔧</span><span>Building, Construction & Repairs</span></button>
-<button class="shortcut" type="button" data-subcategory="Cleaning & Domestic Services"><span class="shortcut-icon">🧹🧺</span><span>Cleaning & Domestic Services</span></button>
-<button class="shortcut" type="button" data-subcategory="Automotive Services"><span class="shortcut-icon">🚗🛠️</span><span>Automotive Services</span></button>
-<button class="shortcut" type="button" data-subcategory="Beauty, Fashion & Personal Care"><span class="shortcut-icon">💇💄</span><span>Beauty, Fashion & Personal Care</span></button>
-<button class="shortcut" type="button" data-subcategory="IT & Computer Services"><span class="shortcut-icon">💻🌐</span><span>IT & Computer Services</span></button>
-<button class="shortcut" type="button" data-subcategory="Education & Training"><span class="shortcut-icon">📚🎓</span><span>Education & Training</span></button>
-<button class="shortcut" type="button" data-subcategory="Events, Catering & Entertainment"><span class="shortcut-icon">🎪🍽️</span><span>Events, Catering & Entertainment</span></button>
-<button class="shortcut" type="button" data-subcategory="Logistics & Transport Services"><span class="shortcut-icon">🚚📦</span><span>Logistics & Transport Services</span></button>
-<button class="shortcut" type="button" data-subcategory="Financial & Legal Services"><span class="shortcut-icon">⚖️💰</span><span>Financial & Legal Services</span></button>
-<button class="shortcut" type="button" data-subcategory="Health & Wellness Services"><span class="shortcut-icon">💪🌿</span><span>Health & Wellness Services</span></button>
-<button class="shortcut" type="button" data-subcategory="Printing & Design Services"><span class="shortcut-icon">🖨️🎨</span><span>Printing & Design Services</span></button>
-<button class="shortcut" type="button" data-subcategory="Other Services"><span class="shortcut-icon">🧰🤝</span><span>Other Services</span></button>
+<section class="electronics-shortcuts" aria-label="Health and Wellness categories">
+<button class="shortcut" type="button" data-subcategory="Hospitals & Clinics"><span class="shortcut-icon">🏥</span><span>Hospitals &amp; Clinics</span></button>
+<button class="shortcut" type="button" data-subcategory="Doctors & Specialists"><span class="shortcut-icon">🩺</span><span>Doctors &amp; Specialists</span></button>
+<button class="shortcut" type="button" data-subcategory="Pharmacies & Medical Supplies"><span class="shortcut-icon">💊</span><span>Pharmacies &amp; Medical Supplies</span></button>
+<button class="shortcut" type="button" data-subcategory="Labs & Diagnostics"><span class="shortcut-icon">🧪</span><span>Labs &amp; Diagnostics</span></button>
+<button class="shortcut" type="button" data-subcategory="Dental & Eye Care"><span class="shortcut-icon">🦷👁️</span><span>Dental &amp; Eye Care</span></button>
+<button class="shortcut" type="button" data-subcategory="Nursing & Home Care"><span class="shortcut-icon">👩‍⚕️🏠</span><span>Nursing &amp; Home Care</span></button>
+<button class="shortcut" type="button" data-subcategory="Mental Health & Counselling"><span class="shortcut-icon">🧠💬</span><span>Mental Health &amp; Counselling</span></button>
+<button class="shortcut" type="button" data-subcategory="Physiotherapy & Rehabilitation"><span class="shortcut-icon">🦿🤸</span><span>Physiotherapy &amp; Rehabilitation</span></button>
+<button class="shortcut" type="button" data-subcategory="Fitness & Wellness"><span class="shortcut-icon">💪🌿</span><span>Fitness &amp; Wellness</span></button>
+<button class="shortcut" type="button" data-subcategory="Medical Equipment"><span class="shortcut-icon">🩻</span><span>Medical Equipment</span></button>
+<button class="shortcut" type="button" data-subcategory="Health & Personal Care Products"><span class="shortcut-icon">🧴</span><span>Health &amp; Personal Care Products</span></button>
 </section>
 
-<p class="electronics-note" id="electronics-note">Showing all Skilled Workers &amp; Services adverts.</p>
+<p class="electronics-note" id="electronics-note">Showing all Health &amp; Wellness adverts.</p>
 
 <section id="products" class="products" aria-live="polite">
-  <div class="message"><strong>Loading Skilled Workers &amp; Services adverts...</strong>Please wait while we connect to OGARS MARKET.</div>
+  <div class="message"><strong>Loading Health &amp; Wellness adverts...</strong>Please wait while we connect to OGARS MARKET.</div>
 </section>
 
 <div class="back-area">
@@ -510,7 +509,7 @@ function displayProducts(products){
   if(!products.length){
     $("products").innerHTML=`
       <div class="message">
-        <strong>🔍 No service adverts found in this category</strong>
+        <strong>🔍 No Health &amp; Wellness adverts found in this category</strong>
         Try another category or clear your filters.
       </div>`;
     return;
@@ -611,7 +610,7 @@ document.querySelectorAll(".shortcut").forEach(button=>{
     });
 
     $("electronics-note").textContent=selectedSubcategory
-      ?"Showing service adverts in "+selectedSubcategory+"."
+      ?"Showing Health &amp; Wellness adverts in "+selectedSubcategory+"."
       :"Showing all Health & Wellness adverts.";
 
     filterProducts();
@@ -644,7 +643,7 @@ if(selectedSubcategory){
   document.querySelectorAll(".shortcut").forEach(button=>{
     button.classList.toggle("active",button.dataset.subcategory===selectedSubcategory);
   });
-  $("electronics-note").textContent="Showing service adverts in "+selectedSubcategory+".";
+  $("electronics-note").textContent="Showing Health &amp; Wellness adverts in "+selectedSubcategory+".";
 }
 
 /* START */
