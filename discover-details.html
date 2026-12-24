@@ -278,6 +278,32 @@ header h1 {
   overflow-wrap: anywhere;
 }
 
+/* SHARE ADVERT */
+
+.share-section {
+  margin-top: 12px;
+}
+
+.share-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1px solid #d9cbed;
+  border-radius: 10px;
+  background: #f3edfc;
+  color: var(--dark);
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.share-button:active {
+  transform: scale(.99);
+}
+
 /* CONTACT BUTTONS */
 
 .contact-section {
@@ -1130,6 +1156,12 @@ async function renderAdvert(listing) {
           </div>
         ` : ""}
 
+        <div class="share-section">
+          <button type="button" class="share-button" onclick="shareAdvert()">
+            ↗ Share This Advert
+          </button>
+        </div>
+
       </div>
     </div>
   `;
@@ -1151,6 +1183,57 @@ function preloadNearbyPhotos() {
       image.src = photos[index];
     }
   });
+}
+
+
+
+
+/* SHARE ADVERT */
+
+async function shareAdvert() {
+  const titleElement = document.querySelector(".title");
+  const advertTitle = titleElement
+    ? titleElement.textContent.trim()
+    : "Advert on OGARS MARKET";
+  const shareUrl = window.location.href;
+  const shareData = {
+    title: advertTitle + " | OGARS MARKET",
+    text: "Check out this advert on OGARS MARKET: " + advertTitle,
+    url: shareUrl
+  };
+
+  try {
+    if (navigator.share) {
+      await navigator.share(shareData);
+      return;
+    }
+
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(shareUrl);
+      alert("Advert link copied! You can now share it anywhere.");
+      return;
+    }
+
+    const temporaryInput = document.createElement("textarea");
+    temporaryInput.value = shareUrl;
+    temporaryInput.setAttribute("readonly", "");
+    temporaryInput.style.position = "fixed";
+    temporaryInput.style.opacity = "0";
+    document.body.appendChild(temporaryInput);
+    temporaryInput.select();
+    const copied = document.execCommand("copy");
+    temporaryInput.remove();
+
+    if (copied) {
+      alert("Advert link copied! You can now share it anywhere.");
+    } else {
+      window.prompt("Copy this advert link to share:", shareUrl);
+    }
+  } catch (error) {
+    if (error && error.name === "AbortError") return;
+    console.error("Advert sharing error:", error);
+    window.prompt("Copy this advert link to share:", shareUrl);
+  }
 }
 
 
